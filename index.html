@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sentence Master - 한영 문장 쓰기 테스트</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+:root {
+  --primary: #6c5ce7; --secondary: #a29bfe; --accent: #00cec9;
+  --dark: #2d3436; --light: #f8f9fa; --success: #00b894;
+  --error: #d63031; --warning: #fdcb6e;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: 'Poppins', Arial, sans-serif;
+  background: linear-gradient(135deg, var(--primary), #9b59b6);
+  min-height: 100vh; display:flex; justify-content:center;
+  align-items:flex-start; padding: 20px; overflow-x:hidden;
+}
+.bubble {
+  position:fixed; background:rgba(255,255,255,0.08);
+  border-radius:50%; animation:float 8s ease-in-out infinite; z-index:0; pointer-events:none;
+}
+@keyframes float { 0%,100%{transform:translateY(0) translateX(0)} 50%{transform:translateY(-20px) translateX(10px)} }
+.container {
+  background:rgba(255,255,255,0.12); backdrop-filter:blur(12px);
+  border-radius:20px; padding:40px; width:100%; max-width:580px;
+  box-shadow:0 15px 35px rgba(0,0,0,0.25); border:1px solid rgba(255,255,255,0.2);
+  position:relative; z-index:1; margin: auto;
+}
+h1 { text-align:center; color:var(--light); font-size:2.4rem; margin-bottom:4px;
+     text-shadow:0 2px 8px rgba(0,0,0,0.2); }
+.subtitle { text-align:center; color:rgba(255,255,255,0.85); font-size:1.1rem; margin-bottom:6px; }
+.desc { text-align:center; color:rgba(255,255,255,0.7); font-size:0.95rem; margin-bottom:28px; }
+.form-group { margin-bottom:20px; }
+label { display:block; color:var(--light); font-weight:500; margin-bottom:8px; font-size:0.95rem; }
+.input-wrap { position:relative; }
+.input-wrap i { position:absolute; left:14px; top:50%; transform:translateY(-50%); color:var(--primary); z-index:1; }
+select, input[type=text] {
+  width:100%; padding:13px 13px 13px 42px; border:none; border-radius:10px;
+  background:var(--light); font-size:1rem; font-family:'Poppins',sans-serif;
+  box-shadow:0 3px 8px rgba(0,0,0,0.1); outline:none; color:var(--dark);
+}
+select:focus, input[type=text]:focus { box-shadow:0 0 0 3px rgba(108,92,231,0.35); }
+select:disabled { opacity:0.6; cursor:not-allowed; }
+.radio-group {
+  display:flex; gap:20px; background:rgba(255,255,255,0.1);
+  border-radius:10px; padding:12px 16px; flex-wrap:wrap;
+}
+.radio-option { display:flex; align-items:center; color:var(--light); cursor:pointer; gap:8px; font-size:0.95rem; }
+.radio-option input { width:auto; cursor:pointer; }
+.btn {
+  width:100%; padding:14px; border:none; border-radius:10px; cursor:pointer;
+  font-size:1rem; font-weight:600; font-family:'Poppins',sans-serif;
+  box-shadow:0 4px 12px rgba(0,0,0,0.15); transition:all 0.25s; margin-bottom:12px;
+}
+.btn:hover { transform:translateY(-2px); box-shadow:0 7px 18px rgba(0,0,0,0.2); }
+.btn:active { transform:translateY(1px); }
+.btn-primary { background:var(--accent); color:var(--dark); }
+.btn-secondary { background:var(--secondary); color:var(--light); }
+.btn-success { background:var(--success); color:var(--light); }
+.btn-danger { background:var(--error); color:var(--light); }
+.error-msg {
+  background:rgba(214,48,49,0.15); color:#ff7675; border-radius:8px;
+  padding:10px 14px; font-size:0.9rem; margin-bottom:14px; text-align:center; display:none;
+}
+/* TEST AREA */
+#test-screen { display:none; }
+.progress-wrap { background:rgba(255,255,255,0.2); border-radius:4px; height:8px; margin-bottom:18px; }
+.progress-bar { height:100%; background:linear-gradient(90deg,var(--accent),var(--success)); border-radius:4px; transition:width 0.4s; }
+.stats-row { display:flex; justify-content:space-between; color:var(--light); font-size:0.9rem; margin-bottom:16px; font-weight:500; }
+.question-box {
+  background:var(--light); border-radius:12px; padding:20px 22px; margin-bottom:14px;
+  font-size:1.2rem; color:var(--dark); box-shadow:0 4px 12px rgba(0,0,0,0.1);
+  min-height:64px; display:flex; align-items:center;
+  border-bottom:3px solid var(--accent);
+}
+.hint-text { color:var(--warning); font-style:italic; font-size:0.9rem; margin-bottom:12px; min-height:22px; }
+#answer-input {
+  width:100%; padding:13px 14px; border:none; border-radius:10px;
+  font-size:1rem; font-family:'Poppins',sans-serif; margin-bottom:12px;
+  box-shadow:0 3px 8px rgba(0,0,0,0.1); outline:none; color:var(--dark);
+}
+#answer-input:focus { box-shadow:0 0 0 3px rgba(108,92,231,0.35); }
+.feedback {
+  padding:12px; border-radius:10px; text-align:center; font-weight:600;
+  font-size:1.05rem; margin-bottom:12px; display:none;
+}
+.feedback.correct { background:rgba(0,184,148,0.15); color:#00b894; }
+.feedback.incorrect { background:rgba(214,48,49,0.12); color:#d63031; }
+/* RESULT */
+#result-screen { display:none; text-align:center; }
+.result-icon { font-size:3.5rem; margin-bottom:16px; }
+.result-title { color:var(--light); font-size:1.8rem; font-weight:700; margin-bottom:10px; }
+.result-score { color:var(--warning); font-size:3rem; font-weight:700; margin-bottom:6px; }
+.result-sub { color:rgba(255,255,255,0.8); font-size:1rem; margin-bottom:20px; }
+/* RANKING */
+#ranking-screen { display:none; }
+.ranking-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; }
+.ranking-header h2 { color:var(--light); font-size:1.4rem; }
+.rank-filters { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px; }
+.rank-filters select { padding:9px 9px 9px 14px; font-size:0.88rem; flex:1; min-width:120px; }
+.rank-table { width:100%; border-collapse:collapse; font-size:0.88rem; }
+.rank-table th { background:rgba(255,255,255,0.15); color:var(--light); padding:10px 8px; text-align:left; border-radius:4px; }
+.rank-table td { color:var(--light); padding:9px 8px; border-bottom:1px solid rgba(255,255,255,0.08); }
+.rank-table tr:hover td { background:rgba(255,255,255,0.05); }
+.rank-badge { display:inline-block; width:26px; height:26px; border-radius:50%; text-align:center; line-height:26px; font-weight:700; font-size:0.8rem; }
+.rank-1 { background:#fdcb6e; color:#2d3436; }
+.rank-2 { background:#b2bec3; color:#2d3436; }
+.rank-3 { background:#e17055; color:white; }
+.rank-other { background:rgba(255,255,255,0.15); color:var(--light); }
+.empty-msg { text-align:center; color:rgba(255,255,255,0.6); padding:30px; font-size:0.95rem; }
+/* INCORRECT LIST */
+.incorrect-list { text-align:left; margin-top:16px; }
+.incorrect-item {
+  background:rgba(255,255,255,0.1); border-radius:8px; padding:12px 14px;
+  margin-bottom:8px; border-left:3px solid var(--error);
+}
+.incorrect-item .q { color:rgba(255,255,255,0.7); font-size:0.88rem; margin-bottom:4px; }
+.incorrect-item .your { color:#ff7675; font-size:0.88rem; margin-bottom:2px; }
+.incorrect-item .ans { color:#00b894; font-size:0.9rem; font-weight:500; }
+@media(max-width:500px){
+  .container{padding:24px 18px;}
+  h1{font-size:1.9rem;}
+  .radio-group{flex-direction:column;gap:10px;}
+}
+@keyframes shake {
+  0%,100%{transform:translateX(0)} 10%,30%,50%,70%,90%{transform:translateX(-5px)} 20%,40%,60%,80%{transform:translateX(5px)}
+}
+@keyframes pop { 0%{transform:scale(0.85);opacity:0} 100%{transform:scale(1);opacity:1} }
+.pop { animation:pop 0.3s ease-out; }
+</style>
+</head>
+<body>
+
+<!-- Bubbles -->
+<div class="bubble" style="width:60px;height:60px;top:8%;left:8%;animation-delay:0s"></div>
+<div class="bubble" style="width:40px;height:40px;top:18%;left:82%;animation-delay:1.5s"></div>
+<div class="bubble" style="width:80px;height:80px;top:55%;left:5%;animation-delay:3s"></div>
+<div class="bubble" style="width:35px;height:35px;top:72%;left:88%;animation-delay:2s"></div>
+<div class="bubble" style="width:55px;height:55px;top:40%;left:90%;animation-delay:4s"></div>
+
+<div class="container">
+
+  <!-- ===== SETUP SCREEN ===== -->
+  <div id="setup-screen">
+    <h1>📝 Sentence Master</h1>
+    <p class="subtitle">한영 문장 쓰기 테스트</p>
+    <p class="desc">영어 문장 작성 연습을 해봅시다</p>
+    <div class="error-msg" id="err-setup"></div>
+
+    <div class="form-group">
+      <label for="name-input"><i class="fas fa-user" style="margin-right:6px"></i>이름</label>
+      <div class="input-wrap">
+        <i class="fas fa-user"></i>
+        <input type="text" id="name-input" placeholder="이름을 입력하세요">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label><i class="fas fa-graduation-cap" style="margin-right:6px"></i>학년</label>
+      <div class="input-wrap">
+        <i class="fas fa-graduation-cap"></i>
+        <select id="grade-sel">
+          <option value="">학년 선택</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label><i class="fas fa-book" style="margin-right:6px"></i>교재</label>
+      <div class="input-wrap">
+        <i class="fas fa-book"></i>
+        <select id="book-sel" disabled>
+          <option value="">먼저 학년을 선택하세요</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label><i class="fas fa-bookmark" style="margin-right:6px"></i>단원</label>
+      <div class="input-wrap">
+        <i class="fas fa-bookmark"></i>
+        <select id="lesson-sel" disabled>
+          <option value="">먼저 교재를 선택하세요</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>테스트 모드</label>
+      <div class="radio-group">
+        <label class="radio-option">
+          <input type="radio" name="mode" value="kor2eng" checked> 🇰🇷 한글 → 영어
+        </label>
+        <label class="radio-option">
+          <input type="radio" name="mode" value="eng2kor"> 🇺🇸 영어 → 한글
+        </label>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" onclick="startTest()"><i class="fas fa-play"></i> 테스트 시작하기</button>
+    <button class="btn btn-secondary" onclick="showRanking()"><i class="fas fa-trophy"></i> 랭킹 보기</button>
+  </div>
+
+  <!-- ===== TEST SCREEN ===== -->
+  <div id="test-screen">
+    <div class="progress-wrap"><div class="progress-bar" id="prog-bar" style="width:0%"></div></div>
+    <div class="stats-row">
+      <span id="q-counter">문제 1 / 10</span>
+      <span id="score-display">점수: 0</span>
+    </div>
+    <div class="question-box" id="q-box"></div>
+    <div class="hint-text" id="hint-text"></div>
+    <input type="text" id="answer-input" placeholder="답을 입력하세요" autocomplete="off">
+    <div class="feedback" id="feedback"></div>
+    <button class="btn btn-primary" id="check-btn" onclick="checkAnswer()"><i class="fas fa-check"></i> 답 확인하기</button>
+    <button class="btn btn-success" id="next-btn" style="display:none" onclick="nextQuestion()"><i class="fas fa-arrow-right"></i> 다음 문제</button>
+    <button class="btn btn-secondary" onclick="endTest()"><i class="fas fa-flag-checkered"></i> 테스트 종료</button>
+  </div>
+
+  <!-- ===== RESULT SCREEN ===== -->
+  <div id="result-screen">
+    <div class="result-icon" id="res-icon">🏆</div>
+    <div class="result-title">테스트 결과</div>
+    <div class="result-score" id="res-pct">--</div>
+    <div class="result-sub" id="res-sub"></div>
+    <div class="progress-wrap" style="margin-bottom:24px">
+      <div class="progress-bar" id="res-bar" style="width:0%"></div>
+    </div>
+    <button class="btn btn-primary" onclick="retryTest()"><i class="fas fa-redo"></i> 다시 도전하기</button>
+    <button class="btn btn-secondary" onclick="goHome()"><i class="fas fa-home"></i> 처음으로</button>
+    <div class="incorrect-list" id="incorrect-list"></div>
+  </div>
+
+  <!-- ===== RANKING SCREEN ===== -->
+  <div id="ranking-screen">
+    <div class="ranking-header">
+      <h2><i class="fas fa-trophy" style="color:var(--warning);margin-right:8px"></i>랭킹</h2>
+      <button class="btn btn-secondary" style="width:auto;padding:8px 16px;margin:0;font-size:0.85rem" onclick="goHome()">
+        <i class="fas fa-arrow-left"></i> 돌아가기
+      </button>
+    </div>
+    <div class="rank-filters">
+      <select id="rk-grade" onchange="renderRanking()">
+        <option value="">전체 학년</option>
+      </select>
+      <select id="rk-book" onchange="renderRanking()">
+        <option value="">전체 교재</option>
+      </select>
+    </div>
+    <div id="rank-body"></div>
+  </div>
+
+</div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const SENTENCE_DATA = [{"grade": "중3", "book": "능률(김)", "lesson": "1과", "korean": "많은 학생들이 학교의 필수 수업 때문에 새로운 언어들을 배운다.", "english": "Many students learn new languages because of school requirements.", "hint": "many, learn, because"}, {"grade": "중3", "book": "능률(김)", "lesson": "1과", "korean": "많은 다른 사람들은 재미로 그것들을 배운다.", "english": "Many others learn them for fun.", "hint": "others, fun"}, {"grade": "중3", "book": "능률(김)", "lesson": "1과", "korean": "어떤 경우가 되었건, 도처에 있는 학생들은 새로운 언어를 공부하는 재미있는 방법들을 찾아왔다.", "english": "In any case, students everywhere have found interesting ways to study new languages.", "hint": "case, everywhere, interesting, languages"}, {"grade": "중3", "book": "능률(김)", "lesson": "1과", "korean": "이 학생들을 만나서 그들의 생각을 들어 보자.", "english": "Let’s meet these students and listen to their ideas.", "hint": "these, listen, ideas, Let's"}, {"grade": "중3", "book": "능률(김)", "lesson": "1과", "korean": "나는 스페인 축구팀의 열렬한 팬이야.", "english": "I’m a big fan of a Spanish soccer team.", "hint": "big, Spanish, I'm"}, {"grade": "중3", "book": "능률(김)", "lesson": "1과", "korean": "나는 내가 가장 좋아하는 선수들과의 인터뷰를 이해하고 싶어.", "english": "I want to understand interviews with my favorite players.", "hint": "want, interviews, players"}, {"grade": "중3", "book": "능률(김)", "lesson": "1과", "korean": "하지만, 내가 스페인어를 그렇게 잘 알지 못하기 때문에 그것은 쉽지 않아.", "english": "However, it’s not easy because I don’t know Spanish that well.", "hint": "however, because, well, it's, don't"}, {"grade": "중3", "book": "능률(김)", "lesson": "1과", "korean": "내가 어떻게 나의 스페인어 실력을 향상시킬 수 있을까?", "english": "How can I improve my Spanish?", "hint": "how, improve"}, {"grade": "중3", "book": "능률(김)", "lesson": "1과", "korean": "새로운 언어를 배우는 최고의 방법은 그것을 매일 연습하는 거야.", "english": "The best way to learn a new language is to practice it every day.", "hint": "way, learn, to"}, {"grade": "중3", "book": "능률(김)", "lesson": "1과", "korean": "나는 내 휴대폰의 언어를 스페인어로 바꿨고, 나의 쇼핑 목록을 스페인어로 써오고 있어!", "english": "I have changed the language of my phone to Spanish, and I have been writing my shopping lists in Spanish!", "hint": "have, the language, been, shopping lists, Spanish"}, {"grade": "중3", "book": "능률(김)", "lesson": "1과", "korean": "가장 중요한 것은 먼저 그 언어와 친숙해지는 거야.", "english": "What’s most important is to become familiar with the language first.", "hint": "what's, to, become, with, first"}, {"grade": "중3", "book": "능률(김)", "lesson": "1과", "korean": "나는 스페인 영화들을 자주 볼 것을 제안해.", "english": "I suggest watching Spanish movies often.", "hint": "watching, movies"}, {"grade": "중3", "book": "능률(김)", "lesson": "1과", "korean": "그것은 네가 그 언어의 소리에 익숙해지는 데 도움이 될 거야.", "english": "It will help you get used to the sound of the language.", "hint": "help, get, the sound, the language"}, {"grade": "중3", "book": "능률(김)", "lesson": "1과", "korean": "만약 사람들이 너무 빨리 말한다면, 스페인 어린이 영화 보는 것을 먼저 시도해 봐.", "english": "If the people talk too fast, try watching Spanish children’s movies first.", "hint": "talk, fast, try, Spanish children's movies"}, {"grade": "중3", "book": "능률(김)", "lesson": "1과", "korean": "몇몇 단어들은 일상생활에서가 아닌, 오직 축구에서만 사용돼.", "english": "Some words are used only in soccer, not in everyday life.", "hint": "words, only, everyday life"}, {"grade": "중3", "book": "능률(김)", "lesson": "1과", "korean": "몇몇 축구 어휘들을 배우고 그것을 암기해.", "english": "Learn some soccer vocabulary and memorize it.", "hint": "learn, vocabulary"}, {"grade": "중3", "book": "능률(김)", "lesson": "1과", "korean": "또한, 경기의 후기를 스페인어로 써보는 건 어때?", "english": "Also, why don’t you try writing a review of a match in Spanish?", "hint": "why, try, a review, a match"}, {"grade": "중3", "book": "능률(김)", "lesson": "1과", "korean": "그것은 네가 쓰기 실력을 향상시키는 데 도움이 될 거야.", "english": "It will help you improve your writing skills.", "hint": "will, improve, skills"}, {"grade": "중3", "book": "능률(김)", "lesson": "1과", "korean": "DREAM4가 돌아왔어! 나는 내가 가장 좋아하는 한국의 보이 밴드가 공연하는 것을 보게 돼서 너무 신나.", "english": "DREAM4 is back! I’m so excited to see my favorite Korean boy band perform.", "hint": "is, excited, see, perform"}, {"grade": "중3", "book": "능률(김)", "lesson": "1과", "korean": "그들의 노래와 춤은 정말 완벽해.", "english": "Their singing and their dancing are just perfect.", "hint": "singing, dancing, just"}, {"grade": "중3", "book": "능률(김)", "lesson": "1과", "korean": "그렇지만 나는 자막이나 번역 없이 그들의 노래들을 이해하고 싶어. 조언이 있니?", "english": "I want to understand their songs without subtitles or translations though. Any tips?", "hint": "want, without, though, tips"}, {"grade": "중3", "book": "능률(김)", "lesson": "1과", "korean": "너는 DREAM4에 관심이 있는 친구들을 찾아서 동아리를 시작해야 해.", "english": "You should find friends who are interested in DREAM4 and start a club.", "hint": "should, who, start"}, {"grade": "중3", "book": "능률(김)", "lesson": "1과", "korean": "우리 동아리에서, 우리는 서로에게 동기를 부여해.", "english": "In my club, we motivate one another.", "hint": "my club, motivate, one"}, {"grade": "중3", "book": "능률(김)", "lesson": "1과", "korean": "우리는 노래들을 번역하고 함께 불러.", "english": "We translate songs and sing together.", "hint": "songs, sing"}, {"grade": "중3", "book": "능률(김)", "lesson": "1과", "korean": "이런 것들을 하는 것은 재미있고 정말로 우리의 한국어 실력을 향상시켜줘!", "english": "Doing these things is fun and really improves our Korean!", "hint": "these, fun, really, our Korean"}, {"grade": "중3", "book": "능률(김)", "lesson": "1과", "korean": "소셜 미디어에서 DREAM4를 팔로우해.", "english": "Follow DREAM4 on social media.", "hint": ""}, {"grade": "중3", "book": "능률(김)", "lesson": "1과", "korean": "그들은 종종 그들이 어떻게 지내고 있는지에 대해 한국어로 짧은 메시지들을 올려.", "english": "They often post short messages in Korean about how they are doing.", "hint": "post, messages, about, doing"}, {"grade": "중3", "book": "능률(김)", "lesson": "1과", "korean": "그들은 또한 메시지와 함께 사진을 올려, 그래서 너는 그 게시물들을 더 쉽게 이해할 수 있어.", "english": "They also post pictures with the messages, so you can understand the posts more easily.", "hint": "also, pictures, the messages, the posts"}, {"grade": "중3", "book": "능률(김)", "lesson": "1과", "korean": "나는 한국 드라마를 보는 것을 추천해.", "english": "I recommend watching Korean dramas.", "hint": "watching, dramas"}, {"grade": "중3", "book": "능률(김)", "lesson": "1과", "korean": "나는 1년 동안 한국 드라마들을 시청해 왔고, 그것들은 정말 재미있어!", "english": "I’ve been watching Korean dramas for a year, and they’re really interesting!", "hint": "watching, a year, interesting, I've, they're"}, {"grade": "중3", "book": "능률(김)", "lesson": "1과", "korean": "너는 듣기에 도움이 되도록 한국어 자막을 이용할 수 있어.", "english": "You can use Korean subtitles for help with listening.", "hint": "Korean subtitles, for, with"}, {"grade": "중3", "book": "능률(김)", "lesson": "1과", "korean": "자막을 출력해서 먼저 읽는 것도 좋은 생각이야.", "english": "It’s also a good idea to print out the subtitles and read them first.", "hint": "also, good, out, read, first, it's"}, {"grade": "중3", "book": "능률(김)", "lesson": "1과", "korean": "수백 가지의 좋은 조언들이 있지만, 모든 사람은 그들 자신만의 학습 방법을 가지고 있다.", "english": "There are hundreds of good tips out there, but everyone has their own way of learning.", "hint": "hundreds, tips, out there, everyone, way of learning"}, {"grade": "중3", "book": "능률(김)", "lesson": "1과", "korean": "당신에게 계속 동기를 부여해 주는 것을 찾아라; 그러면 당신은 배우는 것을 더 즐기게 될 것이다.", "english": "Find what keeps you motivated; then you will enjoy learning more.", "hint": "what, keeps, then, learning"}, {"grade": "중3", "book": "능률(김)", "lesson": "1과", "korean": "기억해라, 모든 언어는 처음에는 어렵지만, 새로운 언어가 당신의 세상을 훨씬 더 넓혀 줄 수 있다!", "english": "Remember, every language is hard at first, but a new language can make your world much bigger!", "hint": "hard, at, a new language, make, much"}, {"grade": "중2", "book": "동아(윤)", "lesson": "1과", "korean": "안녕! 나는 소민이야. 나는 15살이고 한국에 살아.", "english": "Hello! I’m Somin. I’m 15 years old, and I live in Korea.", "hint": "years, live, I'm"}, {"grade": "중2", "book": "동아(윤)", "lesson": "1과", "korean": "나에게 네가 하루 중 가장 좋아하는 시간에 대해 말해줘.", "english": "Please tell me about your favorite time of the day.", "hint": "tell, about, favorite, day"}, {"grade": "중2", "book": "동아(윤)", "lesson": "1과", "korean": "너는 나에게 몇 장의 사진을 보여줄 수도 있어.", "english": "You can also show me some pictures.", "hint": "also, show, some, pictures"}, {"grade": "중2", "book": "동아(윤)", "lesson": "1과", "korean": "안녕, 내 이름은 Diego이고 나는 스페인의 세비야에 살아.", "english": "Hi, my name is Diego, and I live in Seville, Spain.", "hint": "live, Seville, Spain"}, {"grade": "중2", "book": "동아(윤)", "lesson": "1과", "korean": "내가 하루 중 가장 좋아하는 시간은 점심시간이야.", "english": "My favorite time of the day is lunch time.", "hint": "favorite, lunch time"}, {"grade": "중2", "book": "동아(윤)", "lesson": "1과", "korean": "나의 학교는 보통 오후 2시쯤에 끝나.", "english": "My school usually ends around 2 p.m.", "hint": "usually, ends, around"}, {"grade": "중2", "book": "동아(윤)", "lesson": "1과", "korean": "대부분의 날에, 나의 가족은 함께 모여서 푸짐하고 긴 점심을 먹어.", "english": "On most days, my family gets together and has a big, long lunch.", "hint": "most, gets, has, big"}, {"grade": "중2", "book": "동아(윤)", "lesson": "1과", "korean": "우리는 보통 수프, 야채 그리고 고기를 먹어.", "english": "We usually have soup, vegetables, and meat.", "hint": "have, vegetables"}, {"grade": "중2", "book": "동아(윤)", "lesson": "1과", "korean": "우리는 또한 추로스 같은 디저트도 먹어.", "english": "We also have a dessert like churros.", "hint": "also, have, churros"}, {"grade": "중2", "book": "동아(윤)", "lesson": "1과", "korean": "점심식사 후에, 우리는 보통 짧은 낮잠인 시에스타 시간을 가져.", "english": "After lunch, we usually take a siesta, a short nap.", "hint": "take, a siesta, nap"}, {"grade": "중2", "book": "동아(윤)", "lesson": "1과", "korean": "나의 아버지와 나는 둘 다 우리 정원에 있는 나무 아래에서 자는 걸 좋아해.", "english": "Both my father and I like to sleep under the tree in our garden.", "hint": "like, to, under, garden"}, {"grade": "중2", "book": "동아(윤)", "lesson": "1과", "korean": "안녕! 내 이름은 Tabin이고 몽골에 있는 고비 사막 근처에 살아.", "english": "Hi! My name is Tabin, and I live near the Gobi Desert in Mongolia.", "hint": "near, the Gobi Desert, Mongolia"}, {"grade": "중2", "book": "동아(윤)", "lesson": "1과", "korean": "나는 내 말을 탈 때 행복해.", "english": "I’m happy when I ride my horse.", "hint": "happy, ride, horse"}, {"grade": "중2", "book": "동아(윤)", "lesson": "1과", "korean": "말은 우리 문화에서 중요해.", "english": "Horses are important in our culture.", "hint": "horses, culture"}, {"grade": "중2", "book": "동아(윤)", "lesson": "1과", "korean": "몽골에서는 거의 모든 사람들이 말을 탈 수 있어.", "english": "Almost everyone can ride a horse in Mongolia.", "hint": "everyone, a horse"}, {"grade": "중2", "book": "동아(윤)", "lesson": "1과", "korean": "사실, 우리는 “우리가 걸을 수 있게 되기 전에 말을 탄다.”라고 말해.", "english": "In fact, we say, “We ride horses before we can walk.”", "hint": "fact, horses, walk"}, {"grade": "중2", "book": "동아(윤)", "lesson": "1과", "korean": "나는 내 말을 잘 돌봐.", "english": "I take good care of my horse.", "hint": "take, care"}, {"grade": "중2", "book": "동아(윤)", "lesson": "1과", "korean": "나는 자주 그를 빗어주고 그에게 약간의 당근을 줘.", "english": "I often brush him and give him some carrots.", "hint": "often, brush, some"}, {"grade": "중2", "book": "동아(윤)", "lesson": "1과", "korean": "나는 특히 해가 지기 전의 저녁에 말을 타는 걸 즐겨.", "english": "I enjoy riding especially in the evening before the sunset.", "hint": "enjoy, especially, evening, sunset"}, {"grade": "중2", "book": "동아(윤)", "lesson": "1과", "korean": "그때 하늘은 빨갛고 모든 것이 평화로워.", "english": "Then the sky is red, and everything is peaceful.", "hint": "then, peaceful"}, {"grade": "중2", "book": "동아(윤)", "lesson": "1과", "korean": "안녕! 나는 Musa이고 케냐의 나이로비에 살아.", "english": "Hi! I’m Musa, and I live in Nairobi, Kenya.", "hint": "live, Nairobi, Kenya, I'm"}, {"grade": "중2", "book": "동아(윤)", "lesson": "1과", "korean": "내가 하루 중 가장 좋아하는 시간은 우리의 달리기 연습 시간이야.", "english": "My favorite time of the day is our running practice time.", "hint": "running, practice"}, {"grade": "중2", "book": "동아(윤)", "lesson": "1과", "korean": "내 친구, Tamu와 나는 학교 육상 팀에 속해 있어.", "english": "My friend, Tamu, and I are on the school’s running team.", "hint": "on, school's, running"}, {"grade": "중2", "book": "동아(윤)", "lesson": "1과", "korean": "나는 Tamu와 함께 달릴 때가 가장 행복해.", "english": "I’m happiest when I run with Tamu.", "hint": "when, with, I'm"}, {"grade": "중2", "book": "동아(윤)", "lesson": "1과", "korean": "많은 동물들을 볼 수 있기 때문에 우리 연습 시간은 지루하지 않아.", "english": "Our practice time isn’t boring because we can see many animals.", "hint": "practice, because, see, many, isn't"}, {"grade": "중2", "book": "동아(윤)", "lesson": "1과", "korean": "케냐 출신의 많은 육상 선수들이 올림픽에서 우승했어.", "english": "Many runners from Kenya won races in the Olympics.", "hint": "runners, races, the Olympics"}, {"grade": "중2", "book": "동아(윤)", "lesson": "1과", "korean": "나는 그들이 정말 자랑스러워.", "english": "I’m so proud of them.", "hint": "so, proud, I'm"}, {"grade": "중2", "book": "동아(윤)", "lesson": "1과", "korean": "Tamu와 나는 둘 다 그들처럼 되기를 바라.", "english": "Both Tamu and I want to be like them.", "hint": "want, be, like"}, {"grade": "중2", "book": "동아(윤)", "lesson": "2과", "korean": "안녕, 나는 Eddie Parker야. 나는 텍사스의 댈러스에 살아.", "english": "Hi, I’m Eddie Parker. I live in Dallas, Texas.", "hint": "live, Dallas, Texas, I'm"}, {"grade": "중2", "book": "동아(윤)", "lesson": "2과", "korean": "지금, 나의 가족들과 나는 텍사스 지역 축제에 있어.", "english": "Now, my family and I are at the State Fair of Texas.", "hint": "family, at"}, {"grade": "중2", "book": "동아(윤)", "lesson": "2과", "korean": "그 축제는 130년이 넘었고, 미국에서 가장 큰 축제야.", "english": "The fair is over 130 years old, and it’s the biggest fair in the USA.", "hint": "over, biggest, fair"}, {"grade": "중2", "book": "동아(윤)", "lesson": "2과", "korean": "내가 너에게 구경시켜 줄게. 나를 따라와!", "english": "I’ll show you around. Follow me!", "hint": "show, around, Follow, I'll"}, {"grade": "중2", "book": "동아(윤)", "lesson": "2과", "korean": "여기 염소들을 봐! 이것은 염소 쇼야.", "english": "Look at the goats here! This is a goat show.", "hint": "Look, This is"}, {"grade": "중2", "book": "동아(윤)", "lesson": "2과", "korean": "내 남동생 Steve가 거기 참가했어.", "english": "My younger brother, Steve, entered it.", "hint": "entered"}, {"grade": "중2", "book": "동아(윤)", "lesson": "2과", "korean": "그 쇼에 나오는 염소들은 클 필요는 없지만, 건강해야 해.", "english": "The goats in the show don’t have to be big, but they have to be healthy.", "hint": "don’t have to be, have to be"}, {"grade": "중2", "book": "동아(윤)", "lesson": "2과", "korean": "그들은 상을 받기 위해서 많은 우유를 생산해야 해.", "english": "They have to produce a lot of milk to win a prize.", "hint": "have to, to win"}, {"grade": "중2", "book": "동아(윤)", "lesson": "2과", "korean": "Steve는 그의 염소, Bonnie를 잘 돌봤어.", "english": "Steve took good care of his goat, Bonnie.", "hint": "took, care of"}, {"grade": "중2", "book": "동아(윤)", "lesson": "2과", "korean": "와! Steve와 Bonnie가 3등상인 흰 리본을 받았어!", "english": "Wow! Steve and Bonnie won a white ribbon, third prize!", "hint": "won, third"}, {"grade": "중2", "book": "동아(윤)", "lesson": "2과", "korean": "나는 그들이 정말 자랑스러워!", "english": "I’m so proud of them!", "hint": "proud of, I'm"}, {"grade": "중2", "book": "동아(윤)", "lesson": "2과", "korean": "이제, 점심시간이어서 우리는 축제 음식을 먹고 있어.", "english": "Now, it’s lunch time, so we’re eating fair food.", "hint": "it’s, so, eating"}, {"grade": "중2", "book": "동아(윤)", "lesson": "2과", "korean": "엄마와 아빠는 나초와 파히타를 드시고 계셔.", "english": "Mom and Dad are eating nachos and fajitas.", "hint": "eating, and"}, {"grade": "중2", "book": "동아(윤)", "lesson": "2과", "korean": "그것들은 Tex?Mex 음식이야.", "english": "They are Tex-Mex food.", "hint": "They are"}, {"grade": "중2", "book": "동아(윤)", "lesson": "2과", "korean": "Tex?Mex 음식은 텍사스와 멕시코 음식이 결합된 거야.", "english": "Tex-Mex food is a combination of food from Texas and Mexico.", "hint": "combination, from, and"}, {"grade": "중2", "book": "동아(윤)", "lesson": "2과", "korean": "파히타가 너무 매워서 아빠의 얼굴이 빨개지고 있어.", "english": "Dad’s face is getting red because his fajita is too spicy.", "hint": "getting, spicy"}, {"grade": "중2", "book": "동아(윤)", "lesson": "2과", "korean": "Steve와 나는 콘도그를 먹고 있어.", "english": "Steve and I are eating corn dogs.", "hint": "are eating"}, {"grade": "중2", "book": "동아(윤)", "lesson": "2과", "korean": "그것들은 정말 맛있어.", "english": "They taste great.", "hint": "taste"}, {"grade": "중2", "book": "동아(윤)", "lesson": "2과", "korean": "퀼트 대회로 이동하자.", "english": "Let’s move on to the quilt contest.", "hint": "move on"}, {"grade": "중2", "book": "동아(윤)", "lesson": "2과", "korean": "퀼트 만들기는 오랜 전통을 가지고 있어.", "english": "Quilting has a long tradition.", "hint": "long tradition"}, {"grade": "중2", "book": "동아(윤)", "lesson": "2과", "korean": "과거에는 천이 비쌌어.", "english": "In the past, fabric was expensive.", "hint": "In, past"}, {"grade": "중2", "book": "동아(윤)", "lesson": "2과", "korean": "담요를 만들기 위해, 사람들은 작은 천 조각들을 모아서 함께 바느질해야 했지.", "english": "To make a blanket, people had to collect small pieces of fabric and sew them together.", "hint": "To make, had to collect, sew"}, {"grade": "중2", "book": "동아(윤)", "lesson": "2과", "korean": "할머니와 할머니의 친구분들은 매주 퀼트 만드는 모임을 가지셨어.", "english": "Grandma and her friends had a quilting bee every week.", "hint": "had, bee"}, {"grade": "중2", "book": "동아(윤)", "lesson": "2과", "korean": "그들은 대회를 위해 6개월 넘게 퀼트 만드는 작업을 하셔야 했어.", "english": "They had to work on the quilt for the contest for over six months.", "hint": "had to work, for over"}, {"grade": "중2", "book": "동아(윤)", "lesson": "2과", "korean": "봐! 그건 정말 화려하고 독특해.", "english": "Look! It’s very colorful and unique.", "hint": "colorful, unique"}, {"grade": "중2", "book": "동아(윤)", "lesson": "2과", "korean": "하루 중 가장 신나는 부분은 Texas Star를 타는 거야.", "english": "The most exciting part of the day is riding the Texas Star.", "hint": "exciting, riding"}, {"grade": "중2", "book": "동아(윤)", "lesson": "2과", "korean": "그것은 높은 회전 관람차야.", "english": "It’s a tall Ferris wheel.", "hint": "Ferris wheel, It's"}, {"grade": "중2", "book": "동아(윤)", "lesson": "2과", "korean": "와! Steve와 나는 지금 꼭대기에 있어.", "english": "Wow! Steve and I are now on the top.", "hint": "on the top"}, {"grade": "중2", "book": "동아(윤)", "lesson": "2과", "korean": "무섭긴 하지만, 전망이 정말 멋져!", "english": "I’m scared, but the view is amazing!", "hint": "scared, but, view, I'm"}, {"grade": "중2", "book": "동아(윤)", "lesson": "2과", "korean": "나는 텍사스에 사는 것과 축제에 가는 것을 정말 좋아해.", "english": "I love living in Texas and going to the fair.", "hint": "living in, going to"}, {"grade": "중2", "book": "동아(윤)", "lesson": "2과", "korean": "언젠가 축제에 와!", "english": "Come to the fair some day!", "hint": "some day"}, {"grade": "중2", "book": "동아(이)", "lesson": "1과", "korean": "새 학년이 시작되었다!", "english": "The new school year is here!", "hint": "school year, here"}, {"grade": "중2", "book": "동아(이)", "lesson": "1과", "korean": "당신은 다른 학생들과 대화하는 것이 긴장되는가?", "english": "Are you nervous about talking to other students?", "hint": "nervous, talking, other"}, {"grade": "중2", "book": "동아(이)", "lesson": "1과", "korean": "당신은 대화를 시작하는 데 어려움이 있는가?", "english": "Do you have trouble starting conversations?", "hint": "trouble, conversations"}, {"grade": "중2", "book": "동아(이)", "lesson": "1과", "korean": "대화를 계속 이어나가는 것은 어떤가?", "english": "What about keeping conversations going?", "hint": "what, keeping"}, {"grade": "중2", "book": "동아(이)", "lesson": "1과", "korean": "걱정하지 마라.", "english": "Don’t worry.", "hint": "worry"}, {"grade": "중2", "book": "동아(이)", "lesson": "1과", "korean": "여기 대화를 더 잘하는 사람이 되기 위한 다섯 가지 조언이 있다.", "english": "Here are five tips to become a better talker.", "hint": "tips, become, talker"}, {"grade": "중2", "book": "동아(이)", "lesson": "1과", "korean": "흥미로운 질문을 하는 것으로 시작해라.", "english": "Start by asking interesting questions.", "hint": "start, asking"}, {"grade": "중2", "book": "동아(이)", "lesson": "1과", "korean": "대부분의 사람들은 그들 자신에 관해 말하는 것을 매우 좋아한다.", "english": "Most people love to talk about themselves.", "hint": "love, to, about"}, {"grade": "중2", "book": "동아(이)", "lesson": "1과", "korean": "그러니 그들에게 기회를 줘라.", "english": "So give them the chance.", "hint": "so, chance"}, {"grade": "중2", "book": "동아(이)", "lesson": "1과", "korean": "당신이 사람들에 관해 질문을 할 때, 그들은 기쁘게 대답할 것이다.", "english": "When you ask questions about people, they will answer gladly.", "hint": "questions, answer, gladly"}, {"grade": "중2", "book": "동아(이)", "lesson": "1과", "korean": "“너는 지난 주말에 무엇을 했니?”", "english": "What did you do last weekend?", "hint": "do, weekend"}, {"grade": "중2", "book": "동아(이)", "lesson": "1과", "korean": "“너는 무엇을 하는 걸 좋아하니?”", "english": "What do you like to do?", "hint": "like, to"}, {"grade": "중2", "book": "동아(이)", "lesson": "1과", "korean": "잘 듣는 사람이 돼라.", "english": "Be a good listener.", "hint": "be, listener"}, {"grade": "중2", "book": "동아(이)", "lesson": "1과", "korean": "많은 사람들이 서툰 청자이다.", "english": "Many people are poor listeners.", "hint": "many, poor"}, {"grade": "중2", "book": "동아(이)", "lesson": "1과", "korean": "그러면 어떻게 당신은 좋은 청자가 될 수 있을까?", "english": "So how can you be a good listener?", "hint": "so, can, be, listener"}, {"grade": "중2", "book": "동아(이)", "lesson": "1과", "korean": "사람들의 눈을 봐라.", "english": "Look people in the eye.", "hint": "look, in"}, {"grade": "중2", "book": "동아(이)", "lesson": "1과", "korean": "그들의 말을 주의 깊게 들어라.", "english": "Listen carefully to their words.", "hint": "carefully, words"}, {"grade": "중2", "book": "동아(이)", "lesson": "1과", "korean": "당신의 휴대전화를 보거나 멍하니 있지 마라!", "english": "Don’t look at your cell phone or space out!", "hint": "cell phone, space"}, {"grade": "중2", "book": "동아(이)", "lesson": "1과", "korean": "“나는 팝 음악 듣는 것을 좋아해.”", "english": "I like listening to pop music.", "hint": "like, listening"}, {"grade": "중2", "book": "동아(이)", "lesson": "1과", "korean": "반응을 해 줘라.", "english": "Give feedback.", "hint": "feedback"}, {"grade": "중2", "book": "동아(이)", "lesson": "1과", "korean": "적극적인 청자가 돼라.", "english": "Be an active listener.", "hint": "be, active"}, {"grade": "중2", "book": "동아(이)", "lesson": "1과", "korean": "가끔씩 당신의 머리를 끄덕여라.", "english": "Nod your head from time to time.", "hint": "nod, from, to"}, {"grade": "중2", "book": "동아(이)", "lesson": "1과", "korean": "당신은 “와!” 또는 “멋지다.”와 같은 간단한 것들을 말할 수 있다.", "english": "You can say little things like, “Wow!” or “Cool.”", "hint": "little, things, like, cool"}, {"grade": "중2", "book": "동아(이)", "lesson": "1과", "korean": "당신은 또한 “그거 흥미롭다. 더 이야기해 줘.”와 같은 것을 말할 수도 있다.", "english": "You can also say something like, “That’s interesting. Tell me more.”", "hint": "also, something, like, That's"}, {"grade": "중2", "book": "동아(이)", "lesson": "1과", "korean": "반응을 해 주는 것은 당신이 듣고 있다는 것을 보여준다.", "english": "Giving feedback shows that you’re listening.", "hint": "shows, that, listening, you're"}, {"grade": "중2", "book": "동아(이)", "lesson": "1과", "korean": "“나는 Blue Boys 콘서트에 갔었어.”", "english": "I went to the Blue Boys concert.", "hint": "went, to"}, {"grade": "중2", "book": "동아(이)", "lesson": "1과", "korean": "“그거 흥미롭다. 더 이야기해 줘.”", "english": "That’s interesting. Tell me more.", "hint": "interesting, more, That's"}, {"grade": "중2", "book": "동아(이)", "lesson": "1과", "korean": "공통의 관심사를 공유해라.", "english": "Share common interests.", "hint": "interests"}, {"grade": "중2", "book": "동아(이)", "lesson": "1과", "korean": "당신은 그저 듣는 것만으로 대화할 수는 없다.", "english": "You can’t have a conversation by just listening.", "hint": "have, conversation, by, just"}, {"grade": "중2", "book": "동아(이)", "lesson": "1과", "korean": "당신과 상대방은 어떤 공통점을 가지고 있는가?", "english": "What do you and your partner have in common?", "hint": "your partner, in, common"}, {"grade": "중2", "book": "동아(이)", "lesson": "1과", "korean": "둘 다 스포츠를 좋아하는가?", "english": "Do you both like sports?", "hint": "both, sports"}, {"grade": "중2", "book": "동아(이)", "lesson": "1과", "korean": "그렇다면 당신이 가장 좋아하는 야구팀에 관해 대화해라.", "english": "Then talk about your favorite baseball team.", "hint": "then, about, favorite"}, {"grade": "중2", "book": "동아(이)", "lesson": "1과", "korean": "“너는 야구를 좋아하지, 그렇지? 나도 그래. 그것에 관해 이야기하자.”", "english": "You like baseball, right? So do I. Let’s talk about it.", "hint": "right, so, I, let's, talk"}, {"grade": "중2", "book": "동아(이)", "lesson": "1과", "korean": "듣는 사람에게 주의를 기울여라.", "english": "Pay attention to the listener.", "hint": "pay, the listener"}, {"grade": "중2", "book": "동아(이)", "lesson": "1과", "korean": "때때로 사람들은 당신의 화제에 관심이 없을지도 모른다.", "english": "Sometimes people may not be interested in your topic.", "hint": "sometimes, may, interested, topic"}, {"grade": "중2", "book": "동아(이)", "lesson": "1과", "korean": "“얘, 일어나!” 또는 “왜 내 말을 안 듣는 거니?”라고 말하지 마라.", "english": "Don’t say, “Hey, wake up!” or “Why aren’t you listening to me?”", "hint": "say, wake, aren't, me"}, {"grade": "중2", "book": "동아(이)", "lesson": "1과", "korean": "화제를 바꿔라, 그렇지 않으면 상대방은 잠이 들 것이다.", "english": "Change the topic, or your partner will fall asleep.", "hint": "change, your partner, fall"}, {"grade": "중2", "book": "동아(이)", "lesson": "1과", "korean": "다른 사람에게 말할 기회를 줘라.", "english": "Give the other person a chance to talk.", "hint": "the other person, chance"}, {"grade": "중2", "book": "동아(이)", "lesson": "1과", "korean": "“내가 가장 좋아하는 팀에 관해 말했었나? 어쩌고저쩌고.”", "english": "Did I tell you about my favorite team? Blah, blah, blah.", "hint": "did, tell, about, blah"}, {"grade": "중2", "book": "동아(이)", "lesson": "1과", "korean": "“내가 너무 많이 말을 하고 있네. 화제를 바꾸자.”", "english": "I’m talking too much. Let’s change the topic.", "hint": "talking, much, let's"}, {"grade": "중2", "book": "동아(이)", "lesson": "1과", "korean": "이 조언들을 연습해라, 그러면 당신은 곧 대화를 잘 하는 사람이 될 것이다.", "english": "Practice these tips, and you will soon be a great talker.", "hint": "these, tips, soon, great"}, {"grade": "중2", "book": "동아(이)", "lesson": "1과", "korean": "다른 사람들을 우선시해라, 그러면 모든 사람이 당신과 대화하고 싶어 할 것이다.", "english": "Put others first, and everyone will want to talk with you.", "hint": "others, first, everyone, with"}, {"grade": "중2", "book": "동아(이)", "lesson": "2과", "korean": "내 이름은 Jimmy이다.", "english": "My name is Jimmy.", "hint": "name"}, {"grade": "중2", "book": "동아(이)", "lesson": "2과", "korean": "나는 8학년이고 내 여동생 Hope는 3학년이다.", "english": "I am in the eighth grade and my sister, Hope, is in the third grade.", "hint": "eighth, third, grade"}, {"grade": "중2", "book": "동아(이)", "lesson": "2과", "korean": "나의 아버지는 은행원이시고 나의 어머니는 선생님이시다.", "english": "My father is a banker and my mother is a teacher.", "hint": "banker, teacher"}, {"grade": "중2", "book": "동아(이)", "lesson": "2과", "korean": "우리는 Smiley라는 개가 있다.", "english": "We have a dog, Smiley.", "hint": "have"}, {"grade": "중2", "book": "동아(이)", "lesson": "2과", "korean": "꽤 평범한 것 같다, 그렇지?", "english": "Sounds pretty normal, right?", "hint": "sounds, normal"}, {"grade": "중2", "book": "동아(이)", "lesson": "2과", "korean": "그러나 말도 안 되는 일이 지난주에 일어났다.", "english": "But a crazy thing happened last week.", "hint": "crazy, happened"}, {"grade": "중2", "book": "동아(이)", "lesson": "2과", "korean": "나의 아버지는 보통 직장에서 늦게 집에 오신다.", "english": "My father usually comes home late from work.", "hint": "usually, late, from"}, {"grade": "중2", "book": "동아(이)", "lesson": "2과", "korean": "그래서 우리는 주말에만 아버지를 본다.", "english": "So, we only see him on the weekends.", "hint": "only, see, him"}, {"grade": "중2", "book": "동아(이)", "lesson": "2과", "korean": "그때도 아버지는 보통 주무시거나 텔레비전을 보신다.", "english": "Even then, he usually sleeps or watches television.", "hint": "even, sleeps, watches"}, {"grade": "중2", "book": "동아(이)", "lesson": "2과", "korean": "하지만 지난주 금요일에 그는 저녁 식사를 위해 일찍 집에 오셨다.", "english": "But last Friday, he came home early for dinner.", "hint": "home, early, for"}, {"grade": "중2", "book": "동아(이)", "lesson": "2과", "korean": "식탁에서, 우리는 모두 각자의 일을 하고 있었다.", "english": "At the table, we were all doing our own thing.", "hint": "table, doing, own"}, {"grade": "중2", "book": "동아(이)", "lesson": "2과", "korean": "Hope는 Smiley에게 음식을 주고 있었다.", "english": "Hope was giving food to Smiley.", "hint": "giving, to"}, {"grade": "중2", "book": "동아(이)", "lesson": "2과", "korean": "어머니는 그녀에게 그러지 말라고 말씀하고 계셨다.", "english": "My mother was telling her not to do so.", "hint": "telling, do, so"}, {"grade": "중2", "book": "동아(이)", "lesson": "2과", "korean": "나는 문자 메시지를 보내고 있었다.", "english": "I was texting.", "hint": "texting"}, {"grade": "중2", "book": "동아(이)", "lesson": "2과", "korean": "아버지는 말씀하셨다. “내게 빵 좀 건네주렴.”", "english": "My father said, “Pass me the bread, please.”", "hint": "pass, the bread, please"}, {"grade": "중2", "book": "동아(이)", "lesson": "2과", "korean": "아무도 그의 말을 듣지 못해서, 아버지는 다시 물으셨다. “누가 내게 빵 좀 건네줄 수 있겠니?”", "english": "No one heard him, so he asked again, “Can someone pass me the bread?”", "hint": "no one, so, can, someone"}, {"grade": "중2", "book": "동아(이)", "lesson": "2과", "korean": "나는 이번에는 아버지의 말씀을 들었지만 휴대전화에 빠져 너무 바빴다.", "english": "I heard him this time, but I was too busy with my phone.", "hint": "him, but, busy, my phone"}, {"grade": "중2", "book": "동아(이)", "lesson": "2과", "korean": "어머니는 소리치고 계셨다. “Smiley한테 먹이를 주지 마!”", "english": "My mother was yelling, “Don’t feed Smiley!”", "hint": "yelling, feed, Don't"}, {"grade": "중2", "book": "동아(이)", "lesson": "2과", "korean": "Hope는 Smiley에게 먹이를 주고 있었다.", "english": "Hope was feeding Smiley.", "hint": "feeding"}, {"grade": "중2", "book": "동아(이)", "lesson": "2과", "korean": "Smiley는 펄쩍펄쩍 뛰고 있었다.", "english": "Smiley was jumping up and down.", "hint": "jumping, up, down"}, {"grade": "중2", "book": "동아(이)", "lesson": "2과", "korean": "아버지는 소리치셨다. “내가 안 보이는 거니? 내게 빵 좀 건네 달라고!”", "english": "My father shouted, “Am I invisible? Pass me the bread!”", "hint": "shouted, am, invisible"}, {"grade": "중2", "book": "동아(이)", "lesson": "2과", "korean": "그때, 그 일이 일어났다.", "english": "Then, it happened.", "hint": "it"}, {"grade": "중2", "book": "동아(이)", "lesson": "2과", "korean": "휙! 아버지가 마법처럼 사라지셨다.", "english": "Poof! My father disappeared like magic.", "hint": "poof, disappeared"}, {"grade": "중2", "book": "동아(이)", "lesson": "2과", "korean": "그는 보이지 않게 되었다!", "english": "He became invisible!", "hint": "became"}, {"grade": "중2", "book": "동아(이)", "lesson": "2과", "korean": "우리는 그의 말을 들을 수는 있었지만 그를 볼 수는 없었다.", "english": "We could hear him, but we couldn’t see him.", "hint": "could, couldn't"}, {"grade": "중2", "book": "동아(이)", "lesson": "2과", "korean": "우리는 물었다. “어디 계세요?”", "english": "We asked, “Where are you?”", "hint": "where"}, {"grade": "중2", "book": "동아(이)", "lesson": "2과", "korean": "“너희들 바로 앞에 있어.”라고 아버지가 대답하셨다.", "english": "“I’m right in front of you,” he replied.", "hint": "right, front, replied, I'm"}, {"grade": "중2", "book": "동아(이)", "lesson": "2과", "korean": "우리는 그를 위해 아무것도 할 수 없었다.", "english": "We couldn’t do anything for him.", "hint": "anything, for, couldn't"}, {"grade": "중2", "book": "동아(이)", "lesson": "2과", "korean": "끔찍한 밤이었다.", "english": "It was an awful night.", "hint": "awful"}, {"grade": "중2", "book": "동아(이)", "lesson": "2과", "korean": "다음 날 아침, 우리는 병원에 가서 의사 선생님에게 우리를 도와달라고 부탁했다.", "english": "Next morning, we went to the hospital and asked the doctor to help us.", "hint": "next, went, asked, the doctor, help"}, {"grade": "중2", "book": "동아(이)", "lesson": "2과", "korean": "나는 말했다. “아버지가 어젯밤부터 보이지 않아요.”", "english": "I said, “He has been invisible since last night.”", "hint": "has, since"}, {"grade": "중2", "book": "동아(이)", "lesson": "2과", "korean": "의사 선생님은 고개를 저으며 말씀하셨다. “저는 도와드릴 수가 없어요. 이런 건 전에 본 적이 없어요.”", "english": "The doctor shook his head and said, “I can’t help you. I’ve never seen anything like this before.”", "hint": "shook, never, like, before"}, {"grade": "중2", "book": "동아(이)", "lesson": "2과", "korean": "우리가 집에 왔을 때, Hope는 말했다. “아빠가 그리워.”", "english": "When we came home, Hope said, “I miss Daddy.”", "hint": "when, miss, Daddy"}, {"grade": "중2", "book": "동아(이)", "lesson": "2과", "korean": "그녀는 울기 시작했다.", "english": "She started crying.", "hint": "crying"}, {"grade": "중2", "book": "동아(이)", "lesson": "2과", "korean": "어머니도 그녀와 함께 우셨다.", "english": "My mother joined her.", "hint": "joined"}, {"grade": "중2", "book": "동아(이)", "lesson": "2과", "korean": "곧, 우리는 눈물바다가 되었다.", "english": "In a few moments, we were a sea of tears.", "hint": "a few, sea, tears"}, {"grade": "중2", "book": "동아(이)", "lesson": "2과", "korean": "“돌아오세요, 아빠! 제가 매일 빵을 건네 드린다고 약속할게요!” 나는 울며 외쳤다.", "english": "“Come back, Dad! I promise to pass you the bread every day!” I cried.", "hint": "back, promise, cried"}, {"grade": "중2", "book": "동아(이)", "lesson": "2과", "korean": "그때, 그 일이 일어났다.", "english": "Then, it happened.", "hint": "then"}, {"grade": "중2", "book": "동아(이)", "lesson": "2과", "korean": "아버지가 다시 나타나셨다!", "english": "My father appeared again!", "hint": "appeared"}, {"grade": "중2", "book": "동아(이)", "lesson": "2과", "korean": "그는 우리를 껴안아 주시며 말씀하셨다. “관심 가져 줘서 고맙구나. 나는 집에 더 일찍 오고 주말마다 너희와 놀아주겠다고 약속하마.”", "english": "He hugged us and said, “Thank you for all the attention. I promise to come home earlier and play with you on the weekends.”", "hint": "hugged, all, attention, promise, earlier"}, {"grade": "중3", "book": "능률(김)", "lesson": "2과", "korean": "우리 모두는 다양한 음식을 포함하는 식단이 우리의 몸을 건강하게 유지시켜 준다는 것을 알고 있습니다.", "english": "We all know that a diet containing a variety of foods keeps our bodies healthy.", "hint": "We"}, {"grade": "중3", "book": "능률(김)", "lesson": "2과", "korean": "그러나 때때로 우리는 어떤 음식이 어떤 신체 부위에 좋은지 잘 모를 때가 있습니다.", "english": "But sometimes we are not sure which foods are good for which body parts.", "hint": "But"}, {"grade": "중3", "book": "능률(김)", "lesson": "2과", "korean": "하지만 자연은 우리에게 확실한 단서를 제공해 줍니다.", "english": "Nature, however, gives us a big clue.", "hint": "Nature,"}, {"grade": "중3", "book": "능률(김)", "lesson": "2과", "korean": "다음 예시들을 보세요.", "english": "Look at the following examples.", "hint": "Look"}, {"grade": "중3", "book": "능률(김)", "lesson": "2과", "korean": "이 음식들 각각은 특정 신체 부위처럼 생긴 것뿐만 아니라 그 신체 부위에 이롭기도 합니다.", "english": "Each of these foods not only looks like a certain body part but is also good for that body part.", "hint": "Each"}, {"grade": "중3", "book": "능률(김)", "lesson": "2과", "korean": "토마토를 잘라 펼쳐서 그것을 사람의 심장과 비교해 보세요.", "english": "Slice open a tomato and compare it with the human heart.", "hint": "Slice"}, {"grade": "중3", "book": "능률(김)", "lesson": "2과", "korean": "당신은 그것들이 비슷하게 생긴 것을 알 수 있을 것입니다.", "english": "You will see that they look similar.", "hint": "You"}, {"grade": "중3", "book": "능률(김)", "lesson": "2과", "korean": "그것들은 둘 다 다수의 빈 공간을 가지고 있고 빨간색입니다.", "english": "They both have multiple hollow spaces and are red.", "hint": "They"}, {"grade": "중3", "book": "능률(김)", "lesson": "2과", "korean": "연구원들은 토마토를 빨갛게 만드는 화학 물질이 당신의 심장과 피에 좋다고 말합니다.", "english": "Researchers say that the chemicals that make tomatoes red are good for your heart and blood.", "hint": "Researchers"}, {"grade": "중3", "book": "능률(김)", "lesson": "2과", "korean": "게다가, 토마토를 먹는 것은 당신이 심장병에 걸릴 위험성을 낮출 수 있습니다.", "english": "In addition, eating tomatoes can lower your risk of heart disease.", "hint": "In"}, {"grade": "중3", "book": "능률(김)", "lesson": "2과", "korean": "호두의 모양을 보세요.", "english": "Look at the shape of a walnut.", "hint": "Look"}, {"grade": "중3", "book": "능률(김)", "lesson": "2과", "korean": "무언가를 알아챘나요?", "english": "Do you notice anything?", "hint": "Do"}, {"grade": "중3", "book": "능률(김)", "lesson": "2과", "korean": "그렇습니다, 그것은 인간의 뇌 모양과 매우 비슷합니다!", "english": "Yes, it’s very similar to the shape of the human brain!", "hint": "Yes, it's"}, {"grade": "중3", "book": "능률(김)", "lesson": "2과", "korean": "호두는 마치 뇌처럼 두 부분으로 나뉩니다.", "english": "A walnut is divided into two parts, just like the brain.", "hint": "A"}, {"grade": "중3", "book": "능률(김)", "lesson": "2과", "korean": "호두에는 또한 주름도 있는데, 뇌에도 그것들이 있습니다.", "english": "Walnuts also have wrinkles, which the brain has too.", "hint": "Walnuts"}, {"grade": "중3", "book": "능률(김)", "lesson": "2과", "korean": "연구들은 호두가 우리의 뇌를 건강하고 활동적인 상태로 유지하도록 도와준다는 것을 보여줍니다.", "english": "Studies show that walnuts help our brains stay healthy and active.", "hint": "Studies"}, {"grade": "중3", "book": "능률(김)", "lesson": "2과", "korean": "그것들은 또한 알츠하이머병을 예방하는 데도 좋습니다.", "english": "They are also good for preventing Alzheimer’s disease.", "hint": "They"}, {"grade": "중3", "book": "능률(김)", "lesson": "2과", "korean": "얇게 썬 당근 한 조각은 사람의 눈처럼 생겼습니다.", "english": "A slice of carrot looks like the human eye.", "hint": "A"}, {"grade": "중3", "book": "능률(김)", "lesson": "2과", "korean": "당근은 비타민 A를 만들 수 있는 화학 물질을 가지고 있는데, 이 비타민 A는 당신의 시력을 개선합니다.", "english": "Carrots have some chemicals that can make vitamin A, which improves your vision.", "hint": "Carrots"}, {"grade": "중3", "book": "능률(김)", "lesson": "2과", "korean": "그것은 당신의 눈이 빛을 처리하여 선명한 이미지를 뇌에 보내는 것을 돕습니다.", "english": "It helps your eyes process light and send a clear image to the brain.", "hint": "It"}, {"grade": "중3", "book": "능률(김)", "lesson": "2과", "korean": "그러니 만약 당신이 건강한 눈을 원한다면, 당근을 드세요.", "english": "So if you want healthy eyes, eat carrots.", "hint": "So"}, {"grade": "중3", "book": "능률(김)", "lesson": "2과", "korean": "양파를 자르는 것은 즐겁지 않은데 왜냐하면 그것이 당신을 울게 만들기 때문입니다.", "english": "Cutting onions is not fun because it makes you cry.", "hint": "Cutting"}, {"grade": "중3", "book": "능률(김)", "lesson": "2과", "korean": "그러나 어쨌든 하나를 잘라 보세요.", "english": "But try slicing one anyway.", "hint": "But"}, {"grade": "중3", "book": "능률(김)", "lesson": "2과", "korean": "당신은 양파의 내부가 약간 인간의 세포처럼 생긴 것을 볼 수 있습니다.", "english": "You can see that the inside looks a little like a human cell.", "hint": "You"}, {"grade": "중3", "book": "능률(김)", "lesson": "2과", "korean": "과학자들은 양파가 비타민 B를 함유하는데, 그것이 새롭고 건강한 세포를 만드는 데 도움을 준다고 말합니다.", "english": "Scientists say that onions contain vitamin B, which helps make new, healthy cells.", "hint": "Scientists"}, {"grade": "중3", "book": "능률(김)", "lesson": "2과", "korean": "이제, 생강으로 넘어가 봅시다.", "english": "Now, let’s move on to ginger.", "hint": "Now,"}, {"grade": "중3", "book": "능률(김)", "lesson": "2과", "korean": "당신은 그것을 볼 때 어떤 신체 부위가 생각나나요?", "english": "What body part comes to mind when you see it?", "hint": "What"}, {"grade": "중3", "book": "능률(김)", "lesson": "2과", "korean": "그것이 마치 위처럼 보이지 않나요?", "english": "Doesn’t it look like a stomach?", "hint": "Doesn’t"}, {"grade": "중3", "book": "능률(김)", "lesson": "2과", "korean": "당신은 생강의 강한 맛이나 냄새를 좋아하지 않을 수도 있지만, 이것들은 당신이 속이 메스껍거나 구토하는 것을 막아주는 특별한 화학 물질에서 나오는 것입니다.", "english": "You may not like ginger’s strong taste or smell, but these come from a special chemical that prevents you from feeling sick and throwing up.", "hint": "You"}, {"grade": "중3", "book": "능률(김)", "lesson": "2과", "korean": "이런 이유로, 생강은 당신의 위에 좋을 수 있습니다.", "english": "For this reason, ginger can be good for your stomach.", "hint": "For"}, {"grade": "중3", "book": "능률(김)", "lesson": "2과", "korean": "몇몇 음식들이 그 음식이 유익한 작용을 하는 신체 부위의 생김새를 반영한다는 것이 놀랍지 않나요?", "english": "Isn’t it amazing that some foods mirror the body parts that they are good for?", "hint": "Isn’t"}, {"grade": "중3", "book": "능률(김)", "lesson": "2과", "korean": "흥미롭게도, 그러한 음식들이 그 밖에도 많이 있습니다.", "english": "Interestingly, there are many other such foods.", "hint": "Interestingly,"}, {"grade": "중3", "book": "능률(김)", "lesson": "2과", "korean": "가능한 한 많이 찾아서 다양한 음식들을 먹도록 노력하세요.", "english": "Find as many as you can and try to eat a variety of them.", "hint": "Find"}, {"grade": "중3", "book": "동아(이)", "lesson": "2과", "korean": "꿀벌들은 전부 어디로 가 버린 걸까?", "english": "Where have all the honey bees gone?", "hint": "Where, all, gone"}, {"grade": "중3", "book": "동아(이)", "lesson": "2과", "korean": "요즘은 그들을 보는 것이 정말 힘들다.", "english": "It is really hard to see them these days.", "hint": "hard, see, these days"}, {"grade": "중3", "book": "동아(이)", "lesson": "2과", "korean": "벌들이 사라지고 있다!", "english": "The bees are disappearing!", "hint": "bees, disappearing"}, {"grade": "중3", "book": "동아(이)", "lesson": "2과", "korean": "벌 개체 수의 약 3분의 1이 매년 죽는다.", "english": "About a third of the bee population dies every year.", "hint": "third, population, dies"}, {"grade": "중3", "book": "동아(이)", "lesson": "2과", "korean": "이것은 벌들에게 나쁜 소식이지만, 사람들에게는 훨씬 더 나쁜 소식이다.", "english": "This is bad news for bees, but it’s even worse news for people.", "hint": "bad news, worse, people"}, {"grade": "중3", "book": "동아(이)", "lesson": "2과", "korean": "벌들은 인간에게 매우 도움이 된다.", "english": "Bees are very helpful to humans.", "hint": "helpful, humans"}, {"grade": "중3", "book": "동아(이)", "lesson": "2과", "korean": "첫 번째로, 벌들은 우리에게 꿀을 준다.", "english": "First, bees give us honey.", "hint": "give, honey"}, {"grade": "중3", "book": "동아(이)", "lesson": "2과", "korean": "꿀은 참으로 훌륭한 음식이다.", "english": "Honey is a truly wonderful food.", "hint": "truly, food"}, {"grade": "중3", "book": "동아(이)", "lesson": "2과", "korean": "그것은 우리의 건강에 좋고 맛이 아주 좋다.", "english": "It is good for our health and tastes great.", "hint": "health, tastes"}, {"grade": "중3", "book": "동아(이)", "lesson": "2과", "korean": "꿀은 거의 영원히 상하지 않을 수 있다.", "english": "Honey can last almost forever.", "hint": "last, forever"}, {"grade": "중3", "book": "동아(이)", "lesson": "2과", "korean": "실제로 고대 이집트의 꿀은 오늘날에도 먹을 수 있다!", "english": "In fact, honey from ancient Egypt can be eaten today!", "hint": "In fact, ancient Egypt, today"}, {"grade": "중3", "book": "동아(이)", "lesson": "2과", "korean": "두 번째로, 벌들은 사과와 딸기 같은 많은 농작물들을 생산하는 것을 돕는다.", "english": "Second, bees help produce many crops such as apples and strawberries.", "hint": "help, produce, such as"}, {"grade": "중3", "book": "동아(이)", "lesson": "2과", "korean": "이러한 농작물들은 그들 스스로 생산될 수 없다.", "english": "These crops cannot be produced by themselves.", "hint": "crops, by themselves"}, {"grade": "중3", "book": "동아(이)", "lesson": "2과", "korean": "그것들은 벌들의 도움이 필요하다.", "english": "They need the help of bees.", "hint": "help, need"}, {"grade": "중3", "book": "동아(이)", "lesson": "2과", "korean": "벌들은 수분 과정에서 도움을 준다.", "english": "Bees help in the process of pollination.", "hint": "process, pollination"}, {"grade": "중3", "book": "동아(이)", "lesson": "2과", "korean": "수분이란 무엇인가?", "english": "What is pollination?", "hint": "What, pollination"}, {"grade": "중3", "book": "동아(이)", "lesson": "2과", "korean": "그것은 씨앗을 만들기 위해 한 꽃에서 다른 꽃으로 꽃가루를 옮기는 것이다.", "english": "It is moving pollen from one flower to another to make seeds.", "hint": "make, pollen, another"}, {"grade": "중3", "book": "동아(이)", "lesson": "2과", "korean": "꽃가루란 무엇인가?", "english": "What is pollen?", "hint": "What, pollen"}, {"grade": "중3", "book": "동아(이)", "lesson": "2과", "korean": "그것은 꽃에 의해 생산되는 고운 노란색 가루이다.", "english": "It is a fine yellow powder produced by flowers.", "hint": "fine yellow powder, flowers"}, {"grade": "중3", "book": "동아(이)", "lesson": "2과", "korean": "벌들은 왜 사라지고 있는 걸까?", "english": "Why are bees disappearing?", "hint": "Why, disappearing"}, {"grade": "중3", "book": "동아(이)", "lesson": "2과", "korean": "그 이유들 중 하나는 기후 변화이다.", "english": "One of the reasons is climate change.", "hint": "One, reasons, climate change"}, {"grade": "중3", "book": "동아(이)", "lesson": "2과", "korean": "지구 온난화는 극도로 덥고 추운 날씨를 가져왔다.", "english": "Global warming has brought extremely hot and cold weather.", "hint": "Global warming, extremely, weather"}, {"grade": "중3", "book": "동아(이)", "lesson": "2과", "korean": "벌들은 이러한 환경에서 생존할 수 없다.", "english": "Bees cannot survive in these conditions.", "hint": "survive, conditions"}, {"grade": "중3", "book": "동아(이)", "lesson": "2과", "korean": "또 다른 이유는 농부들이 농작물에 사용하는 해로운 화학 물질들이다.", "english": "Another reason is the harmful chemicals farmers use on crops.", "hint": "Another, harmful chemicals, crops"}, {"grade": "중3", "book": "동아(이)", "lesson": "2과", "korean": "이러한 화학 물질들은 나쁜 곤충들뿐만 아니라 벌과 같은 좋은 곤충들도 죽인다.", "english": "These chemicals kill not only bad insects, but also good insects, like bees.", "hint": "chemicals, not only, also"}, {"grade": "중3", "book": "동아(이)", "lesson": "2과", "korean": "그러면 우리는 우리의 작고 노란 친구들을 돕기 위해 무엇을 할 수 있을까?", "english": "Then what can we do to help our little yellow friends?", "hint": "help, do"}, {"grade": "중3", "book": "동아(이)", "lesson": "2과", "korean": "첫 번째로, 우리는 더 많은 꽃과 나무를 심을 수 있다.", "english": "First, we can plant more flowers and trees.", "hint": "flowers, trees"}, {"grade": "중3", "book": "동아(이)", "lesson": "2과", "korean": "이것은 벌들이 살기에 좋은 환경을 제공할 것이다.", "english": "This will provide a good environment for bees to live in.", "hint": "environment, to live in"}, {"grade": "중3", "book": "동아(이)", "lesson": "2과", "korean": "또한 나무들은 지구 온난화를 늦추는 데 도움이 된다.", "english": "Also, trees help slow down global warming.", "hint": "trees, slow down, global warming"}, {"grade": "중3", "book": "동아(이)", "lesson": "2과", "korean": "두 번째로, 농작물에 해로운 화학 물질들의 사용이 중단되어야 한다.", "english": "Second, the use of harmful chemicals on crops must be stopped.", "hint": "harmful chemicals, use, stopped"}, {"grade": "중3", "book": "동아(이)", "lesson": "2과", "korean": "이러한 화학 물질들은 벌들과 사람들의 건강에 해롭다.", "english": "These chemicals are unhealthy for bees and people.", "hint": "chemicals, unhealthy"}, {"grade": "중3", "book": "동아(이)", "lesson": "2과", "korean": "우리의 작은 친구들은 우리의 도움을 필요로 한다.", "english": "Our little friends need our help.", "hint": "friends, help"}, {"grade": "중3", "book": "동아(이)", "lesson": "2과", "korean": "그들을 실망시키지 말자!", "english": "Let’s not let them down!", "hint": "let, down"}, {"grade": "중3", "book": "동아(윤)", "lesson": "1과", "korean": "안녕하세요, 여러분. 제 이름은 David Parker이고, 저는 사진작가입니다.", "english": "Hello, everyone. My name is David Parker, and I’m a photographer.", "hint": "photographer, I'm"}, {"grade": "중3", "book": "동아(윤)", "lesson": "1과", "korean": "오늘, 저는 여러분에게 제가 어떻게 제 꿈을 찾았고 그것을 실현했는지 이야기하려고 해요.", "english": "Today, I’m going to tell you how I found my dream and realized it.", "hint": "going to, found, dream, realized, I'm"}, {"grade": "중3", "book": "동아(윤)", "lesson": "1과", "korean": "제 이야기가 여러분에게 영감을 줄 수 있기를 바랍니다.", "english": "I hope my story can inspire you.", "hint": "inspire"}, {"grade": "중3", "book": "동아(윤)", "lesson": "1과", "korean": "저는 어렸을 때, 별을 사랑했어요.", "english": "When I was young, I loved stars.", "hint": "young, loved, stars"}, {"grade": "중3", "book": "동아(윤)", "lesson": "1과", "korean": "저는 또한 사진 찍는 것도 좋아했어요.", "english": "I also liked taking pictures.", "hint": "liked, taking, pictures"}, {"grade": "중3", "book": "동아(윤)", "lesson": "1과", "korean": "하지만, 저는 이런 것들이 직업으로 이어질 수 있다고는 전혀 생각하지 못했어요.", "english": "However, I never thought these things could lead to a job.", "hint": "never, thought, lead, job"}, {"grade": "중3", "book": "동아(윤)", "lesson": "1과", "korean": "사실, 저는 아예 꿈이 없었어요.", "english": "In fact, I didn’t have a dream at all.", "hint": "didn’t, dream, at all"}, {"grade": "중3", "book": "동아(윤)", "lesson": "1과", "korean": "대학에서 전공을 정해야 했을 때, 저는 공학을 선택했어요.", "english": "When I had to decide on a major in college, I chose engineering.", "hint": "decide, major, college, engineering"}, {"grade": "중3", "book": "동아(윤)", "lesson": "1과", "korean": "엔지니어가 되는 것이 괜찮아 보였거든요.", "english": "Being an engineer looked OK.", "hint": "engineer, looked, OK"}, {"grade": "중3", "book": "동아(윤)", "lesson": "1과", "korean": "대학 졸업 후, 저는 엔지니어링 회사에 취직했어요.", "english": "After college, I got a job at an engineering company.", "hint": "after college, job, engineering company"}, {"grade": "중3", "book": "동아(윤)", "lesson": "1과", "korean": "그것은 안정적인 직업이었지만, 저는 제가 그 일을 정말로 즐기는지는 알 수가 없었어요.", "english": "It was a stable job, but I didn’t know whether I really enjoyed it.", "hint": "stable, job, enjoyed"}, {"grade": "중3", "book": "동아(윤)", "lesson": "1과", "korean": "어느 겨울, 제가 아이슬란드로 휴가를 갔을 때, 모든 것이 바뀌었어요.", "english": "Everything changed when I went on vacation to Iceland one winter.", "hint": "everything, changed, vacation, Iceland, winter"}, {"grade": "중3", "book": "동아(윤)", "lesson": "1과", "korean": "그곳에서 저는 오로라를 볼 수 있는 기회가 있었어요.", "english": "There I got a chance to see the Northern Lights.", "hint": "chance, see, Northern Lights"}, {"grade": "중3", "book": "동아(윤)", "lesson": "1과", "korean": "그 빛들은 경이로웠고, 저는 하늘에서 춤추는 빛들의 사진을 많이 찍었어요.", "english": "The lights were amazing, and I took many pictures of the dancing lights in the sky.", "hint": "amazing, pictures, dancing, sky"}, {"grade": "중3", "book": "동아(윤)", "lesson": "1과", "korean": "수년 만에 처음으로, 저는 제 심장이 빠르게 뛰고 있는 것을 느낄 수 있었어요.", "english": "For the first time in many years, I could feel my heart beating fast.", "hint": "first time, heart, beating, fast"}, {"grade": "중3", "book": "동아(윤)", "lesson": "1과", "korean": "돌아온 후에, 저는 아이슬란드에서 찍은 사진으로 사진 경연 대회에 참가했어요.", "english": "After I came back, I entered a photo contest with the pictures I took in Iceland.", "hint": "photo contest, pictures, Iceland"}, {"grade": "중3", "book": "동아(윤)", "lesson": "1과", "korean": "놀랍게도 저는 1등 상을 받았고, 이 일은 저에게 제 인생에 대해 생각해 볼 기회를 주었어요.", "english": "Surprisingly, I won first prize, and this gave me a chance to think about my life.", "hint": "won, first prize, think, life"}, {"grade": "중3", "book": "동아(윤)", "lesson": "1과", "korean": "저는 사진 찍는 것이 저를 행복하게 한다는 것을 깨달았어요.", "english": "I realized that taking pictures made me happy.", "hint": "realized, taking pictures, happy"}, {"grade": "중3", "book": "동아(윤)", "lesson": "1과", "korean": "갑자기 저는 좋은 사진작가가 되고 싶었고, 그래서 사진 촬영기술에 대해 더 배우기 시작했어요.", "english": "Suddenly, I wanted to become a good photographer, so I started to learn more about photography.", "hint": "suddenly, become, good photographer, learn"}, {"grade": "중3", "book": "동아(윤)", "lesson": "1과", "korean": "몇 년의 시행착오 끝에 저는 더 나아졌고, 사진작가로 시간제 근무 일을 하기 시작했어요.", "english": "After years of trial and error, I got better, and I began to do some part-time work as a photographer.", "hint": "trial and error, better, part-time work"}, {"grade": "중3", "book": "동아(윤)", "lesson": "1과", "korean": "그러던 어느 날, 저는 대담한 결심을 했어요.", "english": "Then one day, I made a bold decision.", "hint": "bold, decision"}, {"grade": "중3", "book": "동아(윤)", "lesson": "1과", "korean": "저는 직장을 그만두고 생계 수단으로 사진을 찍기로 결정했어요.", "english": "I quit my job and decided to take pictures for a living.", "hint": "quit job, take pictures, living"}, {"grade": "중3", "book": "동아(윤)", "lesson": "1과", "korean": "제가 성공할 수 있을지 확신하지 못했지만, 시도해 보기로 결심했어요.", "english": "I wasn’t sure if I could succeed, but I decided to try.", "hint": "succeed, try, wasn't"}, {"grade": "중3", "book": "동아(윤)", "lesson": "1과", "korean": "저는 저를 행복하게 만드는 무언가를 정말로 하고 싶었어요.", "english": "I really wanted to do something that made me happy.", "hint": "do something, happy"}, {"grade": "중3", "book": "동아(윤)", "lesson": "1과", "korean": "지금, 저는 전문 사진작가이고 행복합니다.", "english": "Now, I’m a professional photographer, and I’m happy.", "hint": "professional photographer, happy, I'm"}, {"grade": "중3", "book": "동아(윤)", "lesson": "1과", "korean": "그렇다면 여러분은 꿈을 찾고 그것을 실현하고 싶은가요?", "english": "So do you want to find a dream and realize it?", "hint": "find, dream, realize"}, {"grade": "중3", "book": "동아(윤)", "lesson": "1과", "korean": "여기 여러분을 도와줄 몇 가지 조언이 있습니다.", "english": "Here’s some advice to help you.", "hint": "advice, help, Here's"}, {"grade": "중3", "book": "동아(윤)", "lesson": "1과", "korean": "첫째, 여러분의 마음을 따르세요.", "english": "First, follow your heart.", "hint": "follow, heart"}, {"grade": "중3", "book": "동아(윤)", "lesson": "1과", "korean": "여러분이 무엇을 하는 것을 좋아하는지, 그리고 여러분을 행복하게 하는 것이 무엇인지 생각해 보세요.", "english": "Think about what you like to do and what makes you happy.", "hint": "like to do, makes you happy"}, {"grade": "중3", "book": "동아(윤)", "lesson": "1과", "korean": "제 경우에, 그것은 별 사진을 찍는 거였어요.", "english": "In my case, it was taking pictures of stars.", "hint": "case, taking pictures, stars"}, {"grade": "중3", "book": "동아(윤)", "lesson": "1과", "korean": "둘째, 열심히 노력하세요.", "english": "Second, work hard.", "hint": "work hard"}, {"grade": "중3", "book": "동아(윤)", "lesson": "1과", "korean": "꿈을 추구하는 것은 쉽지 않아요.", "english": "Pursuing a dream is not easy.", "hint": "pursuing, dream, not easy"}, {"grade": "중3", "book": "동아(윤)", "lesson": "1과", "korean": "저는 열심히 노력해 사진작가가 되었어요.", "english": "I became a photographer through hard work.", "hint": "photographer, hard work"}, {"grade": "중3", "book": "동아(윤)", "lesson": "1과", "korean": "셋째, 대담해지세요.", "english": "Third, be bold.", "hint": "be bold"}, {"grade": "중3", "book": "동아(윤)", "lesson": "1과", "korean": "여러분의 인생을 바꿀 결정을 하기 위해서는 용기가 필요합니다.", "english": "You need courage to make decisions that will change your life.", "hint": "courage, decisions, change, life"}, {"grade": "중3", "book": "동아(윤)", "lesson": "1과", "korean": "저는 두려웠지만 기회를 잡았어요.", "english": "I was afraid but I took a chance.", "hint": "afraid, chance"}, {"grade": "중3", "book": "동아(윤)", "lesson": "1과", "korean": "저는 여러분이 꿈을 찾고, 꿈을 추구하고, 꿈을 실현할 수 있기를 진심으로 바랍니다!", "english": "I truly hope you can find a dream, pursue it, and live it!", "hint": "hope, find, pursue, live"}, {"grade": "중2", "book": "능률(김)", "lesson": "1과", "korean": "당신은 셀카에 관심이 있는가?", "english": "Are you interested in selfies?", "hint": "interested, selfies"}, {"grade": "중2", "book": "능률(김)", "lesson": "1과", "korean": "당신은 아마 소셜 미디어에 셀카 게시하기를 좋아하겠지만, 셀카에 대해 얼마나 많이 알고 있는가?", "english": "You probably like to post selfies on social media, but how much do you know about selfies?", "hint": "post, social media, how much, know"}, {"grade": "중2", "book": "능률(김)", "lesson": "1과", "korean": "여기에 몇 가지 흥미로운 사실들이 있다.", "english": "Here are some interesting facts.", "hint": "interesting, facts"}, {"grade": "중2", "book": "능률(김)", "lesson": "1과", "korean": "Robert Cornelius는 1839년에 세계 최초의 셀카를 찍었다.", "english": "Robert Cornelius took the world’s first selfie in 1839.", "hint": "first, selfie, 1839"}, {"grade": "중2", "book": "능률(김)", "lesson": "1과", "korean": "Selfie는 2013년에 사전 속 새로운 단어가 되었다.", "english": "Selfie became a new word in the dictionary in 2013.", "hint": "selfie, dictionary, 2013, new word"}, {"grade": "중2", "book": "능률(김)", "lesson": "1과", "korean": "Buzz Aldrin은 1966년에 최초의 우주 셀카를 찍었다.", "english": "Buzz Aldrin took the first space selfie in 1966.", "hint": "space, selfie, 1966"}, {"grade": "중2", "book": "능률(김)", "lesson": "1과", "korean": "셀카를 찍는 것은 많은 십 대들에게 일상생활의 일부인데, 십 대들은 정말로 그것을 즐기고 있을까?", "english": "Taking selfies is part of daily life for many teens, but do teens really enjoy it?", "hint": "taking selfies, daily life, teens, enjoy"}, {"grade": "중2", "book": "능률(김)", "lesson": "1과", "korean": "알아보기 위해서, 우리는 설문 조사를 했다.", "english": "To find out, we did a survey.", "hint": "find out, survey"}, {"grade": "중2", "book": "능률(김)", "lesson": "1과", "korean": "우리는 14세에서 16세까지의 3백 명의 학생들에게 세 가지 질문을 했다.", "english": "We asked three questions of 300 students from ages 14 to 16.", "hint": "asked, 300 students, questions, 14 to 16"}, {"grade": "중2", "book": "능률(김)", "lesson": "1과", "korean": "그 결과를 보자.", "english": "Let’s look at the results.", "hint": "results"}, {"grade": "중2", "book": "능률(김)", "lesson": "1과", "korean": "당신은 셀카를 찍나요?", "english": "Do you take selfies?", "hint": "take, selfies"}, {"grade": "중2", "book": "능률(김)", "lesson": "1과", "korean": "당신은 멋있어 보이기 위해서 셀카에 필터를 사용하나요?", "english": "Do you use filters on your selfies to look good?", "hint": "filters, selfies, look good"}, {"grade": "중2", "book": "능률(김)", "lesson": "1과", "korean": "당신은 주로 어디에서 셀카를 찍나요?", "english": "Where do you usually take selfies?", "hint": "where, take, selfies"}, {"grade": "중2", "book": "능률(김)", "lesson": "1과", "korean": "놀랍게도, 여학생의 90퍼센트가 셀카를 찍지만, 남학생의 오직 15퍼센트만이 셀카를 찍는다.", "english": "Surprisingly, 90 percent of the girls take selfies, but only 15 percent of the boys take selfies.", "hint": "90 percent, girls, 15 percent, boys"}, {"grade": "중2", "book": "능률(김)", "lesson": "1과", "korean": "또한, 이 학생들의 93퍼센트가 필터를 사용한다고 말했다.", "english": "Also, 93 percent of these students said that they use filters.", "hint": "93 percent, use, filters"}, {"grade": "중2", "book": "능률(김)", "lesson": "1과", "korean": "그 설문 조사는 또한 학생들이 셀카를 학교에서 가장 많이 찍는다는 것을 보여주었다.", "english": "The survey also showed that the students take selfies at school the most.", "hint": "survey, showed, school, most"}, {"grade": "중2", "book": "능률(김)", "lesson": "1과", "korean": "학생들의 의견 몇 가지를 확인해 보라.", "english": "Check out some of the students’ comments.", "hint": "check out, comments, students"}, {"grade": "중2", "book": "능률(김)", "lesson": "1과", "korean": "셀카는 굉장하다.", "english": "Selfies are awesome.", "hint": "selfies, awesome"}, {"grade": "중2", "book": "능률(김)", "lesson": "1과", "korean": "우스꽝스러운 표정을 짓는 것은 정말 재미있다!", "english": "Making silly faces is really fun!", "hint": "silly, faces, fun"}, {"grade": "중2", "book": "능률(김)", "lesson": "1과", "korean": "나는 셀카 찍는 것을 즐기지만, 몇몇 학생들은 그것을 하는 데 너무 많은 시간을 쓴다.", "english": "I enjoy taking selfies, but some students spend too much time doing it.", "hint": "enjoy, selfies, spend, time"}, {"grade": "중2", "book": "능률(김)", "lesson": "1과", "korean": "내 사진들은 필터를 사용할 때 멋져 보인다.", "english": "My pictures look good when I use filters.", "hint": "pictures, filters, look good"}, {"grade": "중2", "book": "능률(김)", "lesson": "1과", "korean": "그러나 때때로 내 셀카들은 나처럼 보이지 않는다.", "english": "But sometimes my selfies don’t look like me.", "hint": "sometimes, selfies, not like me, don't"}, {"grade": "중2", "book": "능률(김)", "lesson": "1과", "korean": "당신은 셀카를 위한 예절에 따라야 한다.", "english": "You should follow etiquette for selfies.", "hint": "follow, etiquette, selfies"}, {"grade": "중2", "book": "능률(김)", "lesson": "1과", "korean": "당신이 셀카를 찍거나 게시하거나 보기 전에 스스로에게 이 질문들을 해 보아라.", "english": "Ask yourself these questions before you take, post, or look at selfies.", "hint": "ask, questions, take, post, look"}, {"grade": "중2", "book": "능률(김)", "lesson": "1과", "korean": "내가 어디에 있는가?", "english": "Where am I?", "hint": "where, am I"}, {"grade": "중2", "book": "능률(김)", "lesson": "1과", "korean": "셀카를 찍을 적절한 장소를 선택해라.", "english": "Choose appropriate places to take selfies.", "hint": "appropriate, places, take selfies"}, {"grade": "중2", "book": "능률(김)", "lesson": "1과", "korean": "병원이나 공중 화장실에서 셀카를 찍지 마라.", "english": "Don’t take selfies in hospitals or public restrooms.", "hint": "hospitals, public restrooms, don't"}, {"grade": "중2", "book": "능률(김)", "lesson": "1과", "korean": "그것이 다른 사람들을 신경 쓰이게 할지도 모른다.", "english": "It may bother other people.", "hint": "bother, people"}, {"grade": "중2", "book": "능률(김)", "lesson": "1과", "korean": "누가 이것을 볼 수 있는가?", "english": "Who can see this?", "hint": "who, see"}, {"grade": "중2", "book": "능률(김)", "lesson": "1과", "korean": "누구나 당신의 셀카를 볼 수 있다는 것을 명심해라.", "english": "Keep in mind that anyone can see your selfies.", "hint": "keep in mind, anyone, see"}, {"grade": "중2", "book": "능률(김)", "lesson": "1과", "korean": "당신이 그것들을 게시할 때 신중하게 선택해라.", "english": "Choose carefully when you post them.", "hint": "choose, carefully, post"}, {"grade": "중2", "book": "능률(김)", "lesson": "1과", "korean": "어떤 종류의 의견들을 내가 남겨야 하는가?", "english": "What kinds of comments should I leave?", "hint": "comments, should I leave"}, {"grade": "중2", "book": "능률(김)", "lesson": "1과", "korean": "다른 사람들의 셀카에 좋은 의견들을 남겨라.", "english": "Leave nice comments on other people’s selfies.", "hint": "nice comments, others, selfies"}, {"grade": "중2", "book": "능률(김)", "lesson": "1과", "korean": "무례하게 굴지 마라.", "english": "Don’t be rude.", "hint": "don’t, rude"}, {"grade": "중2", "book": "능률(김)", "lesson": "1과", "korean": "쉬운 것처럼 들린다, 그렇지 않은가?", "english": "That sounds easy, doesn’t it?", "hint": "sounds easy, doesn’t it"}, {"grade": "중2", "book": "능률(김)", "lesson": "1과", "korean": "이 조언들을 따라서 당신의 셀카로 재미있는 시간을 보내라.", "english": "Follow these tips and have fun with your selfies!", "hint": "tips, fun, selfies"}, {"grade": "중3", "book": "동아(이)", "lesson": "1과", "korean": "여러분은 필요해요: 스파게티 면 20개, 마시멜로 1개, 테이프 1미터, 끈 1미터", "english": "You need: 20 spaghetti sticks, 1 marshmallow, 1 meter of tape, and 1 meter of string.", "hint": "need, sticks, spaghetti, marshmallow, meter, tape, string"}, {"grade": "중3", "book": "동아(이)", "lesson": "1과", "korean": "각 팀은 4명입니다.", "english": "Each team has four people.", "hint": "each, have, people"}, {"grade": "중3", "book": "동아(이)", "lesson": "1과", "korean": "여러분은 반에서 가장 높은 탑을 만들어야 합니다.", "english": "You have to build the tallest tower in your class.", "hint": "to, build, tall, tower"}, {"grade": "중3", "book": "동아(이)", "lesson": "1과", "korean": "마시멜로는 꼭대기에 있어야 합니다.", "english": "The marshmallow must be on top.", "hint": "must, top"}, {"grade": "중3", "book": "동아(이)", "lesson": "1과", "korean": "탑은 스스로 서 있어야 합니다.", "english": "The tower must stand by itself.", "hint": "must, stand, by"}, {"grade": "중3", "book": "동아(이)", "lesson": "1과", "korean": "제한 시간은 15분입니다.", "english": "The time limit is 15 minutes.", "hint": "time limit"}, {"grade": "중3", "book": "동아(이)", "lesson": "1과", "korean": "이 활동은 이것에 좋아요: 관계를 형성하기, 문제를 해결하기, 창의적으로 생각하기", "english": "This activity is good for building relationships, solving problems, and thinking creatively.", "hint": "activity, build, relationships, creatively"}, {"grade": "중3", "book": "동아(이)", "lesson": "1과", "korean": "여러분은 마시멜로 과제를 어떻게 했나요?", "english": "How did you do the marshmallow challenge?", "hint": "do, challenge"}, {"grade": "중3", "book": "동아(이)", "lesson": "1과", "korean": "모든 팀은 마시멜로 과제를 다르게 해요.", "english": "Every team does the marshmallow challenge differently.", "hint": "every, differently"}, {"grade": "중3", "book": "동아(이)", "lesson": "1과", "korean": "몇몇 예를 살펴봅시다.", "english": "Let’s look at some examples.", "hint": "look, examples"}, {"grade": "중3", "book": "동아(이)", "lesson": "1과", "korean": "어떤 것이 가장 마음에 드나요?", "english": "Which one do you like best?", "hint": "which, one, like, best"}, {"grade": "중3", "book": "동아(이)", "lesson": "1과", "korean": "행동하기 전에 생각해라.", "english": "Think before you act.", "hint": "think, act"}, {"grade": "중3", "book": "동아(이)", "lesson": "1과", "korean": "우리에게는 좋은 아이디어가 많았어요.", "english": "We had many good ideas.", "hint": "have, many"}, {"grade": "중3", "book": "동아(이)", "lesson": "1과", "korean": "우리는 각 아이디어에 대해 자세히 이야기했어요.", "english": "We talked about each idea in detail.", "hint": "talk, each, detail"}, {"grade": "중3", "book": "동아(이)", "lesson": "1과", "korean": "우리는 가장 좋은 아이디어를 고르는 것이 쉽지 않았어요.", "english": "It wasn’t easy to choose the best idea.", "hint": "easy, choose, wasn't"}, {"grade": "중3", "book": "동아(이)", "lesson": "1과", "korean": "갑자기 선생님께서 “5분 남았어요.”라고 말씀하셨어요.", "english": "Suddenly, the teacher said, 'Five minutes left!'", "hint": "suddenly, say, leave"}, {"grade": "중3", "book": "동아(이)", "lesson": "1과", "korean": "서둘러서 우리는 스파게티 면들을 테이프로 붙였어요.", "english": "We hurried and taped the spaghetti sticks together.", "hint": "hurry, tape, sticks, spaghetti, together"}, {"grade": "중3", "book": "동아(이)", "lesson": "1과", "korean": "그러고 나서 우리는 그것들을 끈으로 감았어요.", "english": "Then we wrapped them with string.", "hint": "wrap, string, around"}, {"grade": "중3", "book": "동아(이)", "lesson": "1과", "korean": "끈이 테이프에 들러붙었고 아주 엉망진창이었어요.", "english": "The string got stuck to the tape and it was a big mess.", "hint": "get stuck, tape, big, mess"}, {"grade": "중3", "book": "동아(이)", "lesson": "1과", "korean": "1초를 남기고 제가 마시멜로를 꼭대기에 꽂았어요!", "english": "With one second left, I put the marshmallow on top!", "hint": "with, second, put, top"}, {"grade": "중3", "book": "동아(이)", "lesson": "1과", "korean": "그냥 해라.", "english": "Just do it.", "hint": "do"}, {"grade": "중3", "book": "동아(이)", "lesson": "1과", "korean": "우리는 계획하는 데 많은 시간을 보내지 않았어요.", "english": "We didn’t spend much time on planning.", "hint": "spend, much, on, plan"}, {"grade": "중3", "book": "동아(이)", "lesson": "1과", "korean": "모든 팀원들이 곧바로 탑을 만들기 시작했어요.", "english": "All the team members started building right away.", "hint": "members, start, build, right"}, {"grade": "중3", "book": "동아(이)", "lesson": "1과", "korean": "우리의 첫 번째 탑은 텐트처럼 보였어요.", "english": "Our first tower looked like a tent.", "hint": "look, tent"}, {"grade": "중3", "book": "동아(이)", "lesson": "1과", "korean": "그건 그다지 높지 않았어요.", "english": "It wasn’t very tall.", "hint": "very, tall, wasn't"}, {"grade": "중3", "book": "동아(이)", "lesson": "1과", "korean": "우리는 다시 시도했어요.", "english": "We tried again.", "hint": "try"}, {"grade": "중3", "book": "동아(이)", "lesson": "1과", "korean": "다음 탑은 높았지만 스스로 서 있지 못했어요.", "english": "The next tower was tall but couldn’t stand by itself.", "hint": "tall, stand, by"}, {"grade": "중3", "book": "동아(이)", "lesson": "1과", "korean": "많은 시도 후에 우리는 아름답고 높은 탑을 만들 수 있었어요.", "english": "After many tries, we were able to build a beautiful, tall tower.", "hint": "tries, possible, build"}, {"grade": "중3", "book": "동아(이)", "lesson": "1과", "korean": "그것은 피사의 사탑처럼 보였어요.", "english": "It looked like the Leaning Tower of Pisa.", "hint": "look, Leaning Tower of Pisa"}, {"grade": "중3", "book": "동아(이)", "lesson": "1과", "korean": "우리는 결국 우리가 원했던 것을 만들었어요!", "english": "Finally, we made what we wanted!", "hint": "finally, make, what, want"}, {"grade": "중3", "book": "동아(이)", "lesson": "1과", "korean": "우리는 한 팀이다.", "english": "We are a team.", "hint": "team"}, {"grade": "중3", "book": "동아(이)", "lesson": "1과", "korean": "우리는 가장 좋은 아이디어를 고르려고 하지 않았어요.", "english": "We didn’t try to choose the best idea.", "hint": "try, choose, didn't"}, {"grade": "중3", "book": "동아(이)", "lesson": "1과", "korean": "대신에, 우리는 좋은 아이디어를 골라 그것을 발전시켰어요.", "english": "Instead, we took a good idea and improved on it.", "hint": "instead, take, improve, on"}, {"grade": "중3", "book": "동아(이)", "lesson": "1과", "korean": "한 친구가 우리에게는 튼튼한 밑받침이 필요하다고 말했어요.", "english": "One student said we needed a strong base.", "hint": "student, say, need, base"}, {"grade": "중3", "book": "동아(이)", "lesson": "1과", "korean": "다른 친구는 밑받침으로 삼각형 모양을 제안했어요.", "english": "Another student suggested a triangle shape for the base.", "hint": "another, suggest, triangle, shape"}, {"grade": "중3", "book": "동아(이)", "lesson": "1과", "korean": "우리 모두는 동의했고 시간 확인하는 사람과 테이프 자르는 사람과 같이 역할을 나눴어요.", "english": "We all agreed and divided up roles like time checker and tape cutter.", "hint": "agree, divide up, roles, time checker, tape cutter"}, {"grade": "중3", "book": "동아(이)", "lesson": "1과", "korean": "우리는 하나의 팀으로 함께 일했어요.", "english": "We worked together as one team.", "hint": "work, team"}, {"grade": "중3", "book": "동아(이)", "lesson": "1과", "korean": "마침내, 우리는 높은 탑을 만들었어요!", "english": "In the end, we built a tall tower!", "hint": "end, build"}, {"grade": "중2", "book": "능률(김)", "lesson": "2과", "korean": "안녕하세요, 저는 한국에서 온 음식 취재 기자 민준입니다.", "english": "Hello, this is food reporter Minjun from Korea.", "hint": "Hello, reporter, Minjun, Korea"}, {"grade": "중2", "book": "능률(김)", "lesson": "2과", "korean": "많은 학생들에게, 점심식사는 학교 일과 중 가장 좋은 부분입니다.", "english": "For many students, lunch is the best part of the school day.", "hint": "many, students, lunch, best, part, school, day"}, {"grade": "중2", "book": "능률(김)", "lesson": "2과", "korean": "한국에서는 점심으로 밥과 국을 자주 먹습니다.", "english": "In Korea, we often eat rice and soup for lunch.", "hint": "Korea, eat, rice, soup, lunch"}, {"grade": "중2", "book": "능률(김)", "lesson": "2과", "korean": "우리는 또한 불고기나 김치 같은 반찬도 먹습니다.", "english": "We also have side dishes, such as Bulgogi or Gimchi.", "hint": "side dishes, Bulgogi, Gimchi"}, {"grade": "중2", "book": "능률(김)", "lesson": "2과", "korean": "때때로 우리 학교는 피자, 비빔밥, 또는 파스타 같은 특식을 제공합니다.", "english": "Sometimes our school serves special dishes, such as pizza, Bibimbap, or pasta.", "hint": "school, special, dishes, pizza, Bibimbap, pasta"}, {"grade": "중2", "book": "능률(김)", "lesson": "2과", "korean": "다른 나라에 사는 학생들은 점심으로 무엇을 먹을까요?", "english": "What do students who live in other countries eat for lunch?", "hint": "students, other countries, eat, lunch"}, {"grade": "중2", "book": "능률(김)", "lesson": "2과", "korean": "우리 음식 취재 기자들에게 들어 봅시다!", "english": "Let’s hear from our food reporters!", "hint": "Let’s, hear, food reporters"}, {"grade": "중2", "book": "능률(김)", "lesson": "2과", "korean": "우리 학교는 건강하고 균형 잡힌 식사를 제공합니다.", "english": "Our school serves healthy and balanced meals.", "hint": "school, healthy, balanced, meals"}, {"grade": "중2", "book": "능률(김)", "lesson": "2과", "korean": "우리는 보통 식전 음식으로 샐러드를 먹습니다.", "english": "We usually eat a salad as an appetizer.", "hint": "usually, salad, appetizer, eat"}, {"grade": "중2", "book": "능률(김)", "lesson": "2과", "korean": "주 요리는 종종 고기나 생선을 포함합니다.", "english": "Main dishes often include meat or fish.", "hint": "main dishes, include, meat, fish"}, {"grade": "중2", "book": "능률(김)", "lesson": "2과", "korean": "우리는 또한 점심 식사 끝에 신선한 과일도 먹습니다.", "english": "We also eat fresh fruit at the end of the lunch.", "hint": "fresh, fruit, end, lunch"}, {"grade": "중2", "book": "능률(김)", "lesson": "2과", "korean": "아, 바게트를 절대 잊을 수 없죠!", "english": "Oh, I can never forget about baguettes!", "hint": "Oh, never, forget, baguettes"}, {"grade": "중2", "book": "능률(김)", "lesson": "2과", "korean": "그건 치즈와 아주 잘 어울립니다.", "english": "They’re great with cheese.", "hint": "They’re, great, cheese"}, {"grade": "중2", "book": "능률(김)", "lesson": "2과", "korean": "우리 학교는 또한 특별한 규칙이 있습니다.", "english": "Our school also has a special rule.", "hint": "school, special, rule"}, {"grade": "중2", "book": "능률(김)", "lesson": "2과", "korean": "우리는 최소 30분 동안은 점심 식탁에 머물러야 합니다.", "english": "We must stay at the lunch table for at least 30 minutes.", "hint": "must, stay, lunch table, 30 minutes"}, {"grade": "중2", "book": "능률(김)", "lesson": "2과", "korean": "보통, 우리는 점심으로 콩과 밥을 먹습니다.", "english": "Usually, we have beans and rice for lunch.", "hint": "usually, beans, rice, lunch"}, {"grade": "중2", "book": "능률(김)", "lesson": "2과", "korean": "고기와 채소가 우리의 반찬에 흔히 나옵니다.", "english": "Meat and vegetables are common in our side dishes.", "hint": "meat, vegetables, common, side dishes"}, {"grade": "중2", "book": "능률(김)", "lesson": "2과", "korean": "제가 가장 좋아하는 점심에는 플랜테인이 나옵니다.", "english": "My favorite lunch comes with plantains.", "hint": "favorite, lunch, plantains"}, {"grade": "중2", "book": "능률(김)", "lesson": "2과", "korean": "플랜테인은 바나나처럼 생긴 과일입니다.", "english": "A plantain is a fruit which looks like a banana.", "hint": "plantain, fruit, banana"}, {"grade": "중2", "book": "능률(김)", "lesson": "2과", "korean": "우리는 보통 플랜테인을 튀깁니다.", "english": "We usually fry plantains.", "hint": "usually, fry, plantains"}, {"grade": "중2", "book": "능률(김)", "lesson": "2과", "korean": "우리 학교의 급식은 신선한데 왜냐하면 채소와 과일이 현지 농장에서 생산되기 때문입니다.", "english": "Our school lunches are fresh because the vegetables and fruit come from local farms.", "hint": "school, lunches, fresh, vegetables, fruit, local farms"}, {"grade": "중2", "book": "능률(김)", "lesson": "2과", "korean": "싱가포르에 사는 사람들은 많은 다양한 문화에서 와서 우리는 점심에 동양과 서양의 요리가 둘 다 있습니다.", "english": "People who live in Singapore come from many different cultures, so we have both Eastern and Western dishes at lunch.", "hint": "Singapore, cultures, Eastern, Western, dishes, lunch"}, {"grade": "중2", "book": "능률(김)", "lesson": "2과", "korean": "학생들은 매일 카레, 국수, 또는 파스타와 같은 많은 요리들 중에 선택할 수 있습니다.", "english": "Students can choose from many dishes, such as curry, noodle soup, or pasta, each day.", "hint": "students, choose, dishes, curry, noodle soup, pasta"}, {"grade": "중2", "book": "능률(김)", "lesson": "2과", "korean": "우리 학교는 작년에 건강한 학교 급식으로 상을 받았습니다.", "english": "My school won an award for healthy school food last year.", "hint": "school, award, healthy, food, last year"}, {"grade": "중2", "book": "능률(김)", "lesson": "2과", "korean": "우리 점심은 항상 건강하고 맛도 좋습니다!", "english": "Our lunches are always healthy, and they taste good, too!", "hint": "lunches, healthy, taste good"}, {"grade": "중2", "book": "능률(김)", "lesson": "2과", "korean": "여러분은 어느 학교의 급식을 먹어보고 싶나요?", "english": "Which school lunch do you want to try?", "hint": "school lunch, want, try"}, {"grade": "중2", "book": "능률(김)", "lesson": "2과", "korean": "그것은 여러분의 학교 급식과 뭔가 공통점이 있나요?", "english": "Does it have anything in common with your school lunch?", "hint": "common, school lunch"}, {"grade": "중2", "book": "능률(김)", "lesson": "2과", "korean": "여러분의 의견을 제 블로그에 남겨 주세요.", "english": "Please leave your comments on my blog.", "hint": "comments, blog, leave"}, {"grade": "중3", "book": "동아(윤)", "lesson": "2과", "korean": "아버지는 제 몸이 나아질 수 있도록 닭고기 수프 한 그릇을 만들어 주셨습니다.", "english": "My father made me a bowl of chicken soup so that I could get well.", "hint": "father, made, soup, well"}, {"grade": "중3", "book": "동아(윤)", "lesson": "2과", "korean": "그 뜨거운 수프는 저의 몸을 따뜻하게 해 주었고, 저는 서서히 몸이 좋아지기 시작했습니다.", "english": "The hot soup warmed my body, and I slowly started to feel better.", "hint": "hot, soup, warmed, better"}, {"grade": "중3", "book": "동아(윤)", "lesson": "2과", "korean": "그것은 또한 매우 맛있었어요.", "english": "It was also very tasty.", "hint": "tasty, very, it, was"}, {"grade": "중3", "book": "동아(윤)", "lesson": "2과", "korean": "이제 감기에 걸릴 때면 저는 닭고기 수프를 먹는답니다.", "english": "Now, when I catch a cold, I eat chicken soup.", "hint": "catch, cold, eat, soup"}, {"grade": "중3", "book": "동아(윤)", "lesson": "2과", "korean": "브라질에는 감자와 비슷한 야채인 카사바로 만든 많은 요리들이 있습니다.", "english": "In Brazil, there are many dishes that are made with cassava, a vegetable similar to a potato.", "hint": "Brazil, dishes, cassava, potato"}, {"grade": "중3", "book": "동아(윤)", "lesson": "2과", "korean": "저는 카사바 칩을 가장 좋아합니다.", "english": "I love cassava chips the most.", "hint": "love, cassava, chips, most"}, {"grade": "중3", "book": "동아(윤)", "lesson": "2과", "korean": "한번은 제가 학교에서 안 좋은 하루를 보내고 스트레스를 받았을 때, 제 가장 친한 친구가 저에게 카사바 칩 한 봉지를 사주었습니다.", "english": "Once when I had a bad day at school and felt stressed out, my best friend bought me a bag of cassava chips.", "hint": "bad day, school, stressed, friend"}, {"grade": "중3", "book": "동아(윤)", "lesson": "2과", "korean": "제가 그 칩을 먹기 시작했을 때, 저의 스트레스가 갑자기 사라졌습니다.", "english": "When I started to eat the chips, my stress suddenly disappeared.", "hint": "started, chips, stress, disappeared"}, {"grade": "중3", "book": "동아(윤)", "lesson": "2과", "korean": "칩을 먹는 바삭바삭한 소리가 저의 기분을 나아지게 만들었습니다.", "english": "The crisp sound of eating chips made me feel better.", "hint": "crisp, chips, feel, better"}, {"grade": "중3", "book": "동아(윤)", "lesson": "2과", "korean": "이제 저는 스트레스를 받을 때마다 카사바 칩을 먹습니다.", "english": "Now, every time I’m stressed out, I eat cassava chips.", "hint": "I’m, stressed, cassava, chips"}, {"grade": "중3", "book": "동아(윤)", "lesson": "2과", "korean": "그러면 저는 다시 기분이 좋아져요!", "english": "Then I feel good again!", "hint": "feel, good, again, then"}, {"grade": "중3", "book": "동아(윤)", "lesson": "2과", "korean": "저에게 위안을 주는 음식은 많지만, 저는 마들렌을 가장 좋아합니다.", "english": "I have many comfort foods, but I love madeleines the most.", "hint": "comfort, foods, love, madeleines"}, {"grade": "중3", "book": "동아(윤)", "lesson": "2과", "korean": "마들렌은 조개껍질처럼 생긴 작은 케이크입니다.", "english": "A madeleine is a small cake that looks like a sea shell.", "hint": "madeleine, cake, sea, shell"}, {"grade": "중3", "book": "동아(윤)", "lesson": "2과", "korean": "프랑스 사람들은 마들렌을 오후 간식으로 즐깁니다.", "english": "People in France enjoy madeleines as an afternoon snack.", "hint": "France, enjoy, snack, afternoon"}, {"grade": "중3", "book": "동아(윤)", "lesson": "2과", "korean": "저희 할머니는 제가 방문할 때면 저를 위해 항상 마들렌을 만들어 주십니다.", "english": "My grandmother always makes madeleines for me when I visit her.", "hint": "grandmother, makes, visit, me"}, {"grade": "중3", "book": "동아(윤)", "lesson": "2과", "korean": "그것들은 오븐에서 막 나왔을 때 가장 맛있습니다.", "english": "They taste best when they come right out of the oven.", "hint": "taste, oven, best, right"}, {"grade": "중3", "book": "동아(윤)", "lesson": "2과", "korean": "그러면 부엌은 달콤한 냄새로 가득 찹니다.", "english": "Then the kitchen is filled with a sweet smell.", "hint": "kitchen, sweet, smell, filled"}, {"grade": "중3", "book": "동아(윤)", "lesson": "2과", "korean": "저는 특히 할머니의 오렌지 마들렌을 한 잔의 차와 함께 먹는 것을 좋아합니다.", "english": "I especially like eating her orange madeleines with a cup of tea.", "hint": "orange, madeleines, tea, cup"}, {"grade": "중3", "book": "동아(윤)", "lesson": "2과", "korean": "저는 마들렌을 보거나 냄새를 맡을 때마다 할머니를 떠올립니다.", "english": "Every time I see or smell madeleines, I think of my grandmother.", "hint": "see, smell, grandmother, think"}, {"grade": "중3", "book": "동아(윤)", "lesson": "2과", "korean": "여러분들도 오렌지 마들렌을 만들 수 있도록 제 할머니의 특별한 요리법을 공유할게요.", "english": "Let me share my grandmother’s special recipe with you so that you can make orange madeleines, too.", "hint": "share, recipe, make, you"}, {"grade": "중3", "book": "동아(윤)", "lesson": "2과", "korean": "어쩌면 마들렌이 여러분에게 위안을 주는 음식이 될지도 몰라요!", "english": "Maybe madeleines will become a comfort food for you!", "hint": "maybe, madeleines, comfort, food"}, {"grade": "중3", "book": "동아(윤)", "lesson": "2과", "korean": "필요한 것: 밀가루 1컵, 계란 2개, 오렌지 껍질 약간, 설탕 2/3컵, 버터 1/4컵, 소금 1/8 티스푼", "english": "You need: 1 cup of , 2 eggs, some orange , 2/3 cup of , 1/4 cup of butter, 1/8 of salt", "hint": "need, some, cup"}, {"grade": "중3", "book": "동아(윤)", "lesson": "2과", "korean": "① 버터를 녹여서 식혀둔다.", "english": "Melt the butter and let it cool.", "hint": "butter, cool"}, {"grade": "중3", "book": "동아(윤)", "lesson": "2과", "korean": "② 그릇에 계란, 설탕, 소금을 넣고 휘젓는다.", "english": "Put the eggs, sugar, and salt in a bowl and beat.", "hint": "Put, beat"}, {"grade": "중3", "book": "동아(윤)", "lesson": "2과", "korean": "③ 그릇에 밀가루를 넣고 섞는다.", "english": "Add the flour to the bowl and mix", "hint": "flour, mix"}, {"grade": "중3", "book": "동아(윤)", "lesson": "2과", "korean": "④ 반죽에 버터와 오렌지 껍질을 넣고 섞는다.", "english": "Add the butter and orange peel to the mixture and mix.", "hint": "butter, mixture"}, {"grade": "중3", "book": "동아(윤)", "lesson": "2과", "korean": "⑤ 마들렌 팬에 반죽을 붓는다.", "english": "Pour the mixture into the madeleine pan.", "hint": "mixture, pan"}, {"grade": "중3", "book": "동아(윤)", "lesson": "2과", "korean": "⑥ 오븐에서 10~15분 동안 굽는다.", "english": "Bake in the oven for 10 to 15 minutes.", "hint": "Bake, oven"}];
+
+// ============================================================
+// STATE
+// ============================================================
+let state = {
+  name: '', grade: '', book: '', lesson: '', mode: 'kor2eng',
+  questions: [], currentIdx: 0, score: 0,
+  incorrectAnswers: [],
+  retryGrade: '', retryBook: '', retryLesson: '', retryMode: ''
+};
+
+const STORAGE_KEY = 'sentence_master_results';
+
+function saveToStorage(result) {
+  try {
+    const all = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    all.push(result);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+  } catch(e) {}
+}
+
+function getResults() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+  catch(e) { return []; }
+}
+
+// ============================================================
+// INIT
+// ============================================================
+document.addEventListener('DOMContentLoaded', () => {
+  buildGradeSelect();
+  document.getElementById('answer-input').addEventListener('keydown', e => {
+    if(e.key === 'Enter') {
+      const checkBtn = document.getElementById('check-btn');
+      const nextBtn = document.getElementById('next-btn');
+      if(checkBtn.style.display !== 'none') checkAnswer();
+      else if(nextBtn.style.display !== 'none') nextQuestion();
+    }
+  });
+});
+
+function getUnique(arr) { return [...new Set(arr)].sort(); }
+
+function buildGradeSelect() {
+  const grades = getUnique(SENTENCE_DATA.map(d => d.grade));
+  const sel = document.getElementById('grade-sel');
+  sel.innerHTML = '<option value="">학년 선택</option>';
+  grades.forEach(g => sel.appendChild(new Option(g, g)));
+  // populate ranking grade filter
+  const rkGrade = document.getElementById('rk-grade');
+  rkGrade.innerHTML = '<option value="">전체 학년</option>';
+  grades.forEach(g => rkGrade.appendChild(new Option(g, g)));
+}
+
+document.getElementById('grade-sel').addEventListener('change', function() {
+  const grade = this.value;
+  const bookSel = document.getElementById('book-sel');
+  const lessonSel = document.getElementById('lesson-sel');
+  if(!grade) {
+    bookSel.disabled = true; bookSel.innerHTML = '<option value="">먼저 학년을 선택하세요</option>';
+    lessonSel.disabled = true; lessonSel.innerHTML = '<option value="">먼저 교재를 선택하세요</option>';
+    return;
+  }
+  const books = getUnique(SENTENCE_DATA.filter(d => d.grade === grade).map(d => d.book));
+  bookSel.disabled = false;
+  bookSel.innerHTML = '<option value="">교재 선택</option>';
+  books.forEach(b => bookSel.appendChild(new Option(b, b)));
+  lessonSel.disabled = true;
+  lessonSel.innerHTML = '<option value="">먼저 교재를 선택하세요</option>';
+});
+
+document.getElementById('book-sel').addEventListener('change', function() {
+  const grade = document.getElementById('grade-sel').value;
+  const book = this.value;
+  const lessonSel = document.getElementById('lesson-sel');
+  if(!book) { lessonSel.disabled=true; lessonSel.innerHTML='<option value="">먼저 교재를 선택하세요</option>'; return; }
+  const lessons = getUnique(SENTENCE_DATA.filter(d => d.grade===grade && d.book===book).map(d => d.lesson));
+  lessonSel.disabled = false;
+  lessonSel.innerHTML = '<option value="">전체 단원</option>';
+  lessons.forEach(l => lessonSel.appendChild(new Option(l, l)));
+});
+
+// ============================================================
+// SETUP → TEST
+// ============================================================
+function startTest() {
+  const name = document.getElementById('name-input').value.trim();
+  const grade = document.getElementById('grade-sel').value;
+  const book = document.getElementById('book-sel').value;
+  const lesson = document.getElementById('lesson-sel').value;
+  const mode = document.querySelector('input[name=mode]:checked').value;
+  const err = document.getElementById('err-setup');
+
+  if(!name) { showErr(err, '이름을 입력해주세요.'); return; }
+  if(!grade) { showErr(err, '학년을 선택해주세요.'); return; }
+  if(!book) { showErr(err, '교재를 선택해주세요.'); return; }
+
+  let qs = SENTENCE_DATA.filter(d => d.grade===grade && d.book===book);
+  if(lesson) qs = qs.filter(d => d.lesson===lesson);
+  if(qs.length === 0) { showErr(err, '해당 조건의 문장이 없습니다.'); return; }
+
+  // shuffle
+  qs = qs.sort(() => Math.random() - 0.5);
+
+  state = { name, grade, book, lesson, mode, questions: qs, currentIdx: 0, score: 0, incorrectAnswers: [],
+            retryGrade: grade, retryBook: book, retryLesson: lesson, retryMode: mode };
+
+  show('test-screen');
+  displayQuestion();
+}
+
+function displayQuestion() {
+  const q = state.questions[state.currentIdx];
+  const total = state.questions.length;
+  document.getElementById('prog-bar').style.width = ((state.currentIdx+1)/total*100) + '%';
+  document.getElementById('q-counter').textContent = `문제 ${state.currentIdx+1} / ${total}`;
+  document.getElementById('score-display').textContent = `점수: ${state.score}`;
+
+  if(state.mode === 'kor2eng') {
+    document.getElementById('q-box').textContent = q.korean;
+    document.getElementById('hint-text').textContent = q.hint ? '힌트: ' + q.hint : '';
+  } else {
+    document.getElementById('q-box').textContent = q.english;
+    document.getElementById('hint-text').textContent = '';
+  }
+
+  const input = document.getElementById('answer-input');
+  input.value = ''; input.style.animation=''; void input.offsetWidth;
+  const fb = document.getElementById('feedback');
+  fb.style.display='none'; fb.textContent='';
+  document.getElementById('check-btn').style.display='block';
+  document.getElementById('next-btn').style.display='none';
+  setTimeout(()=>input.focus(), 100);
+}
+
+function checkAnswer() {
+  const answer = document.getElementById('answer-input').value.trim();
+  const fb = document.getElementById('feedback');
+  if(!answer) { 
+    document.getElementById('answer-input').style.animation='shake 0.4s';
+    setTimeout(()=>document.getElementById('answer-input').style.animation='',500);
+    return;
+  }
+
+  const q = state.questions[state.currentIdx];
+  const correct = state.mode === 'kor2eng' ? q.english : q.korean;
+
+  const isCorrect = normalize(answer) === normalize(correct);
+
+  if(isCorrect) {
+    state.score++;
+    fb.className='feedback correct pop'; fb.textContent='✅ 정답입니다!';
+  } else {
+    fb.className='feedback incorrect pop';
+    fb.innerHTML = `❌ 오답입니다.<br><span style="font-size:0.9rem;font-weight:400">정답: </span><span style="color:#00b894">${correct}</span>`;
+    state.incorrectAnswers.push({
+      question: state.mode==='kor2eng' ? q.korean : q.english,
+      yourAnswer: answer, correct
+    });
+  }
+  fb.style.display='block';
+  document.getElementById('score-display').textContent='점수: '+state.score;
+  document.getElementById('check-btn').style.display='none';
+  document.getElementById('next-btn').style.display='block';
+}
+
+function normalize(str) {
+  return str.toLowerCase().replace(/[\.,!?;:\-\'\"\'\`]/g,'').replace(/\s+/g,' ').trim();
+}
+
+function nextQuestion() {
+  state.currentIdx++;
+  if(state.currentIdx >= state.questions.length) { endTest(); return; }
+  displayQuestion();
+}
+
+function endTest() {
+  const total = state.questions.length;
+  const pct = total > 0 ? Math.round(state.score/total*100) : 0;
+
+  document.getElementById('res-pct').textContent = pct + '%';
+  document.getElementById('res-sub').textContent = `${total}문제 중 ${state.score}문제 정답 (${state.name})`;
+  document.getElementById('res-bar').style.width = pct + '%';
+
+  let icon='🏆';
+  if(pct >= 90) icon='🥇';
+  else if(pct >= 70) icon='🥈';
+  else if(pct >= 50) icon='🥉';
+  else icon='📚';
+  document.getElementById('res-icon').textContent = icon;
+
+  // Incorrect list
+  const il = document.getElementById('incorrect-list');
+  if(state.incorrectAnswers.length > 0) {
+    il.innerHTML = `<div style="color:var(--light);font-weight:600;margin-bottom:10px;font-size:0.95rem">
+      <i class="fas fa-times-circle" style="color:var(--error);margin-right:6px"></i>오답 목록 (${state.incorrectAnswers.length}개)</div>`;
+    state.incorrectAnswers.forEach(item => {
+      il.innerHTML += `<div class="incorrect-item">
+        <div class="q">Q: ${item.question}</div>
+        <div class="your">내 답: ${item.yourAnswer}</div>
+        <div class="ans">정답: ${item.correct}</div>
+      </div>`;
+    });
+  } else {
+    il.innerHTML = `<div style="text-align:center;color:#00b894;margin-top:14px;font-weight:600">🎉 모두 정답!</div>`;
+  }
+
+  // Save
+  saveToStorage({
+    name: state.name, grade: state.grade, book: state.book,
+    lesson: state.lesson || '전체', mode: state.mode,
+    score: state.score, total, pct,
+    date: new Date().toISOString()
+  });
+
+  show('result-screen');
+}
+
+function retryTest() {
+  // restore previous settings in setup
+  document.getElementById('name-input').value = state.name;
+  // trigger rebuilds via events
+  const gradeSel = document.getElementById('grade-sel');
+  gradeSel.value = state.retryGrade;
+  gradeSel.dispatchEvent(new Event('change'));
+  setTimeout(() => {
+    document.getElementById('book-sel').value = state.retryBook;
+    document.getElementById('book-sel').dispatchEvent(new Event('change'));
+    setTimeout(() => {
+      if(state.retryLesson) document.getElementById('lesson-sel').value = state.retryLesson;
+      document.querySelector(`input[name=mode][value=${state.retryMode}]`).checked = true;
+      show('setup-screen');
+    }, 50);
+  }, 50);
+}
+
+function goHome() {
+  show('setup-screen');
+}
+
+// ============================================================
+// RANKING
+// ============================================================
+function showRanking() {
+  populateRankFilters();
+  renderRanking();
+  show('ranking-screen');
+}
+
+function populateRankFilters() {
+  const results = getResults();
+  const grades = getUnique(results.map(r=>r.grade).filter(Boolean));
+  const rkGrade = document.getElementById('rk-grade');
+  rkGrade.innerHTML = '<option value="">전체 학년</option>';
+  grades.forEach(g=>rkGrade.appendChild(new Option(g,g)));
+  document.getElementById('rk-book').innerHTML = '<option value="">전체 교재</option>';
+}
+
+document.getElementById('rk-grade').addEventListener('change', function() {
+  const grade = this.value;
+  const results = getResults();
+  const books = getUnique(results.filter(r=>!grade||r.grade===grade).map(r=>r.book).filter(Boolean));
+  const bkSel = document.getElementById('rk-book');
+  bkSel.innerHTML = '<option value="">전체 교재</option>';
+  books.forEach(b=>bkSel.appendChild(new Option(b,b)));
+  renderRanking();
+});
+
+function renderRanking() {
+  const grade = document.getElementById('rk-grade').value;
+  const book = document.getElementById('rk-book').value;
+  let results = getResults();
+  if(grade) results = results.filter(r=>r.grade===grade);
+  if(book) results = results.filter(r=>r.book===book);
+  results.sort((a,b)=>b.pct-a.pct||b.score-a.score);
+  const top = results.slice(0,50);
+  const container = document.getElementById('rank-body');
+  if(top.length===0) {
+    container.innerHTML='<div class="empty-msg"><i class="fas fa-inbox"></i><br>기록이 없습니다</div>';
+    return;
+  }
+  const modeLabel = m => m==='kor2eng'?'한→영':'영→한';
+  const dateLabel = d => d ? d.slice(0,10) : '';
+  container.innerHTML = `<table class="rank-table">
+    <thead><tr><th>#</th><th>이름</th><th>학년/교재</th><th>단원</th><th>정답률</th><th>날짜</th></tr></thead>
+    <tbody>${top.map((r,i)=>`<tr>
+      <td><span class="rank-badge ${i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':'rank-other'}">${i+1}</span></td>
+      <td>${r.name}</td>
+      <td>${r.grade||''} ${r.book||''}<br><small style="opacity:0.7">${modeLabel(r.mode)}</small></td>
+      <td>${r.lesson||''}</td>
+      <td><strong>${r.pct}%</strong><br><small style="opacity:0.7">${r.score}/${r.total}</small></td>
+      <td>${dateLabel(r.date)}</td>
+    </tr>`).join('')}</tbody>
+  </table>`;
+}
+
+// ============================================================
+// HELPERS
+// ============================================================
+function show(screenId) {
+  ['setup-screen','test-screen','result-screen','ranking-screen'].forEach(id=>{
+    document.getElementById(id).style.display = id===screenId ? 'block' : 'none';
+  });
+  window.scrollTo(0,0);
+}
+
+function showErr(el, msg) {
+  el.textContent = msg; el.style.display='block';
+  setTimeout(()=>el.style.display='none', 3000);
+}
+</script>
+</body>
+</html>
